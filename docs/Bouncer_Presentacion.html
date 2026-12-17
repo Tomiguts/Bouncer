@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bouncer · Propuesta para aprobación</title>
+<style>
+:root{
+  --ink:#120e0b; --ink2:#1c1612; --card:#241c16; --line:#3a2e25; --txt:#f5e9dc; --mut:#b9a796;
+  --amb:#ff8a3d; --mint:#3ddc97; --red:#ff5d5d; --yel:#ffc94d; --blue:#7cc4ff; --vio:#c4a3ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--ink);color:var(--txt);font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif}
+.deck{height:100vh;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+.slide{min-height:100vh;scroll-snap-align:start;padding:7vh 7vw 9vh;display:flex;flex-direction:column;justify-content:center;position:relative;border-bottom:1px solid #1f1914}
+.slide:nth-child(even){background:linear-gradient(180deg,var(--ink2),var(--ink))}
+.kick{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--amb);font-weight:700;margin-bottom:14px}
+h1{font-size:clamp(44px,7vw,92px);line-height:.98;letter-spacing:-2px;font-weight:800}
+h2{font-size:clamp(28px,3.6vw,48px);line-height:1.08;letter-spacing:-1px;font-weight:800;margin-bottom:18px;max-width:1100px}
+h3{font-size:18px;margin-bottom:6px}
+p.lead{font-size:clamp(16px,1.6vw,22px);color:var(--mut);max-width:900px;line-height:1.5}
+.mut{color:var(--mut)} .amb{color:var(--amb)} .mint{color:var(--mint)} .red{color:var(--red)} .yel{color:var(--yel)}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.pill{font-size:12px;font-weight:700;padding:5px 12px;border-radius:30px;border:1px solid var(--line);background:var(--card)}
+.pill.f{color:var(--mint);border-color:#1f5a43}.pill.s{color:#ff9e86;border-color:#6a2c1f}.pill.n{color:var(--blue);border-color:#1e4766}
+.grid{display:grid;gap:16px;margin-top:22px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card p,.card li{color:var(--mut);font-size:15px;line-height:1.5}
+.card ul{padding-left:18px}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;padding:2px 8px;border-radius:6px;margin-left:6px;vertical-align:middle}
+.t-mvp{background:#14382b;color:var(--mint)}.t-sh{background:#3a2a10;color:var(--yel)}.t-st{background:#2b2240;color:var(--vio)}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.9em;background:#2e241c;padding:1px 6px;border-radius:5px;color:#ffd2b0}
+.big{font-size:clamp(60px,9vw,130px);font-weight:900;letter-spacing:-3px;line-height:1}
+.nav{position:fixed;right:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:9}
+.nav button{width:10px;height:10px;border-radius:50%;border:none;background:#4a3b30;cursor:pointer}
+.nav button.on{background:var(--amb);transform:scale(1.3)}
+.counter{position:fixed;left:18px;bottom:14px;font-size:12px;color:var(--mut);z-index:9}
+.hint{position:fixed;right:18px;bottom:14px;font-size:12px;color:#7d6c5e;z-index:9}
+/* chat mock */
+.chat{background:#0d0a08;border:1px solid var(--line);border-radius:18px;padding:18px;max-width:640px}
+.msg{padding:10px 14px;border-radius:14px;margin:8px 0;font-size:15px;line-height:1.45;max-width:90%}
+.msg.u{background:#2c3a52;margin-left:auto}
+.msg.ai{background:#272019}
+.msg pre{font-family:Consolas,monospace;font-size:13px;margin-top:6px;color:#ffd2b0;white-space:pre-wrap}
+/* verdict card */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 14px}
+.tabs button{background:var(--card);color:var(--mut);border:1px solid var(--line);padding:8px 14px;border-radius:10px;cursor:pointer;font-weight:600;font-size:14px}
+.tabs button.on{background:var(--amb);color:#1a0f07;border-color:var(--amb)}
+.demo{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:start}
+@media(max-width:900px){.demo{grid-template-columns:1fr}}
+.input{background:#0d0a08;border:1px solid var(--line);border-radius:14px;padding:16px;font-family:Consolas,monospace;font-size:14px;color:#ffd2b0;white-space:pre-wrap;min-height:150px}
+.vcard{background:#fbf6f0;color:#1d1a17;border-radius:18px;padding:18px 20px;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.vhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.light{width:14px;height:14px;border-radius:50%}
+.vtitle{font-weight:800;font-size:18px}
+.row{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:9px 0;border-top:1px solid #eadfd3;align-items:start}
+.badge{font-size:11px;font-weight:800;padding:3px 8px;border-radius:6px;color:#fff;min-width:62px;text-align:center}
+.b-ALLOW{background:#2b9a66}.b-REVIEW{background:#d08700}.b-BLOCK{background:#c92a2a}
+.rn{font-family:Consolas,monospace;font-weight:700;font-size:14px}
+.rr{font-size:13px;color:#5a4e44;margin-top:2px}
+.safe{margin-top:10px;background:#1f1a16;color:#c8f7df;font-family:Consolas,monospace;font-size:13px;padding:10px 12px;border-radius:10px}
+.btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btns span{font-size:12px;font-weight:700;border:1px solid #d9cbbd;padding:6px 10px;border-radius:8px;color:#4b4037}
+.btns span.p{background:#1f1a16;color:#fff;border-color:#1f1a16}
+.foot{margin-top:12px;font-size:12px;color:#7a6b5f;display:flex;justify-content:space-between}
+/* pipeline */
+.pipe{display:flex;gap:10px;margin-top:26px;flex-wrap:wrap}
+.step{flex:1 1 130px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative;transition:.3s}
+.step b{display:block;color:var(--amb);font-size:13px;margin-bottom:4px}
+.step span{color:var(--mut);font-size:13px;line-height:1.4}
+.step.lit{border-color:var(--amb);box-shadow:0 0 0 1px var(--amb),0 0 30px rgba(255,138,61,.25);transform:translateY(-3px)}
+.lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+@media(max-width:900px){.lanes{grid-template-columns:1fr}}
+/* bars */
+.bar{display:grid;grid-template-columns:220px 1fr 70px;gap:12px;align-items:center;margin:9px 0}
+.bar .tr{height:16px;background:#2a211b;border-radius:8px;overflow:hidden}
+.bar .fl{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--amb),#ffb37a)}
+.bar label{font-size:14px;color:var(--mut)} .bar em{font-style:normal;font-size:14px;font-weight:700;text-align:right}
+/* scale */
+.scale{display:flex;height:46px;border-radius:12px;overflow:hidden;margin:16px 0 8px;font-weight:800;font-size:14px}
+.scale div{display:flex;align-items:center;justify-content:center}
+table.t{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+table.t th{text-align:left;color:var(--amb);font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line)}
+table.t td{padding:9px 10px;border-bottom:1px solid #2a211b;color:var(--mut);vertical-align:top}
+table.t td:first-child{color:var(--txt);font-weight:600}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:20px}
+@media(max-width:1000px){.tl{grid-template-columns:1fr}}
+.day{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;transition:.2s}
+.day:hover{border-color:var(--amb)}
+.day .d{font-size:12px;color:var(--amb);font-weight:800;letter-spacing:1px;text-transform:uppercase}
+.day .n{font-size:18px;font-weight:800}
+.day ul{padding-left:16px}.day li{font-size:13px;color:var(--mut);margin:3px 0;line-height:1.4}
+.gate{margin-top:auto;background:#14382b;color:#bff3da;font-size:12.5px;border-radius:10px;padding:8px 10px;line-height:1.4}
+.who{font-size:10px;font-weight:800;padding:1px 6px;border-radius:4px;margin-right:4px}
+.wA{background:#3a2a5c;color:#dccaff}.wB{background:#244a1c;color:#c7f0b5}.wT{background:#4a3a0e;color:#ffe59a}.wS{background:#5a2416;color:#ffc4b3}
+.deadline{margin-top:18px;display:flex;gap:14px;flex-wrap:wrap}
+.deadline .card{flex:1 1 220px}
+.deadline .v{font-size:22px;font-weight:800;margin-top:4px}
+/* approve */
+.chk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #2a211b;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--mint);margin-top:2px;flex:none}
+.chk b{display:block;font-size:16px}.chk span{font-size:14px;color:var(--mut)}
+#status{margin-top:18px;font-size:16px;font-weight:700}
+</style>
+</head>
+<body>
+<nav class="nav" id="nav"></nav>
+<div class="counter" id="counter">1 / 15</div>
+<div class="hint">↑ ↓ o rueda para navegar</div>
+<main class="deck" id="deck">
+
+<!-- 1 -->
+<section class="slide">
+  <div class="kick">Merry Shipmas 2026 · Propuesta para aprobación</div>
+  <h1>Bouncer<br><span class="amb">Is it safe to install?</span></h1>
+  <p class="lead" style="margin-top:22px">El portero que revisa todo lo que una IA te dice que instales, antes de que entre a tu proyecto. Para personas en ASI:One <b style="color:var(--txt)">y para otros agentes</b>.</p>
+  <div class="pills"><span class="pill f">Reto · Fetch.ai</span><span class="pill s">Power-up · Shelled AI · USD 700</span><span class="pill n">Power-up · Nebius · 1.500 créditos</span></div>
+  <div class="deadline">
+    <div class="card"><div class="mut">Cierre oficial</div><div class="v">Dom 20 dic · 2:59 AM</div><div class="mut" style="font-size:13px">hora Bogotá</div></div>
+    <div class="card" style="border-color:var(--mint)"><div class="mut">Entrega objetivo</div><div class="v mint">Sáb 19 dic · 12:00 PM</div><div class="mut" style="font-size:13px">15 h antes del cierre</div></div>
+    <div class="card"><div class="mut">Congelación de funciones</div><div class="v">Vie 18 dic · 10:00 PM</div><div class="mut" style="font-size:13px">desde ahí solo arreglos</div></div>
+  </div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kick">El problema</div>
+  <h2>Tu IA a veces inventa paquetes. Alguien puede registrarlos antes que tú.</h2>
+  <div class="grid g2" style="align-items:center">
+    <div class="chat">
+      <div class="msg u">Hazme un login seguro con Flask</div>
+      <div class="msg ai">¡Claro! Primero instala estas librerías:<pre>pip install flask flask-secure-login reqeusts</pre></div>
+      <div class="msg ai" style="background:#3a1616;color:#ffd0d0">⚠ <b>flask-secure-login</b> puede no existir. Si un atacante lo registra, ese <code>pip install</code> instala su código.<br>⚠ <b>reqeusts</b> es casi igual a <b>requests</b>.</div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3>Slopsquatting</h3><p>Registrar los nombres de paquetes que los modelos alucinan, para que quien copie la sugerencia instale malware.</p></div>
+      <div class="card" style="margin-bottom:12px"><h3>Servidores MCP y skills</h3><p>En 2026 la gente instala servidores MCP con un <code>npx -y paquete</code> en un archivo de configuración, con acceso a archivos y credenciales.</p></div>
+      <div class="card"><h3>Los agentes ya instalan solos</h3><p>Necesitan un punto de control al que preguntar antes de ejecutar un install.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kick">Por qué no es "otro detector"</div>
+  <h2>Ya existen herramientas de terminal. Bouncer compite en otro lugar.</h2>
+  <p class="lead">Hay varios CLIs contra paquetes alucinados (SlopGuard, slopstop, slopgate, Anti Slopsquat). Todos piden instalar algo y leer archivos de dependencias. Bouncer no.</p>
+  <table class="t">
+    <tr><th></th><th>CLIs existentes</th><th>Bouncer</th></tr>
+    <tr><td>Instalación</td><td>Instalar y configurar</td><td class="mint">Ninguna: pegas texto en ASI:One</td></tr>
+    <tr><td>Qué acepta</td><td>Archivos de dependencias</td><td class="mint">Lo que sea: código, comandos, manifiestos, repo, configuración MCP</td></tr>
+    <tr><td>Qué responde</td><td>Tabla técnica</td><td class="mint">Veredicto claro, pruebas y comando seguro verificado</td></tr>
+    <tr><td>Quién lo usa</td><td>Personas</td><td class="mint">Personas <b>y agentes</b></td></tr>
+    <tr><td>Efecto red</td><td>Ninguno</td><td class="mint">Registro de Fantasmas: cada alucinación vista protege al siguiente</td></tr>
+  </table>
+</section>
+
+<!-- 4 demo -->
+<section class="slide">
+  <div class="kick">Así se ve · demo interactiva</div>
+  <h2>Pegas lo que tu IA te dijo. Bouncer responde en segundos.</h2>
+  <div class="tabs" id="tabs"></div>
+  <div class="demo">
+    <div><div class="mut" style="font-size:13px;margin-bottom:6px">Entrada</div><div class="input" id="din"></div><p class="mut" id="dnote" style="font-size:14px;margin-top:10px;line-height:1.5"></p></div>
+    <div class="vcard" id="dcard"></div>
+  </div>
+  <p class="mut" style="font-size:12px;margin-top:14px">Simulación de diseño: los nombres y datos de la demo real se verifican el día 1.</p>
+</section>
+
+<!-- 5 surfaces -->
+<section class="slide">
+  <div class="kick">La parte ambiciosa</div>
+  <h2>Un motor, seis puertas de entrada.</h2>
+  <p class="lead">El motor es Python puro con <code>requests</code>. Cada superficie extra lo reutiliza y no necesita servidores propios.</p>
+  <div class="grid g3">
+    <div class="card"><h3>💬 Chat en ASI:One <span class="tag t-mvp">MVP</span></h3><p>Link directo <code>asi1.ai/ai/bouncer</code>. Tarjeta con semáforo y botones.</p></div>
+    <div class="card"><h3>🤝 Agente a agente <span class="tag t-sh">DEBERÍA</span></h3><p>Otros agentes lo contratan con <code>CheckRequest</code> y reciben JSON. "Hire Your Next Agent" literal.</p></div>
+    <div class="card"><h3>🔌 Servidor MCP local <span class="tag t-sh">DEBERÍA</span></h3><p><code>check_install</code> para Claude Code, Cursor y Codex. Corre en la máquina del usuario.</p></div>
+    <div class="card"><h3>⌨️ CLI + hook <span class="tag t-sh">DEBERÍA</span></h3><p><code>bouncer check "..."</code> y un hook PreToolUse que bloquea installs peligrosos.</p></div>
+    <div class="card"><h3>👻 Registro de Fantasmas <span class="tag t-sh">DEBERÍA</span></h3><p>Cuenta de forma anónima los nombres que las IA inventan. Comando <code>phantoms</code>. Contenido que se comparte solo.</p></div>
+    <div class="card"><h3>✨ Extras <span class="tag t-st">STRETCH</span></h3><p>GitHub Action en PRs, badge "Vetted by Bouncer", escaneo profundo pagado, más ecosistemas.</p></div>
+  </div>
+</section>
+
+<!-- 6 architecture -->
+<section class="slide">
+  <div class="kick">Arquitectura</div>
+  <h2>Hosted Agent en Agentverse con el motor dentro. Cero servidores que se caigan.</h2>
+  <div class="pipe" id="pipe">
+    <div class="step"><b>1 · Entrada</b><span>ChatMessage de ASI:One u otro agente. Ack inmediato.</span></div>
+    <div class="step"><b>2 · Extracción</b><span>Parsers deterministas. Nebius solo si el texto es ambiguo.</span></div>
+    <div class="step"><b>3 · Resolución</b><span><code>cv2</code>→opencv-python, stdlib fuera, versión fijada.</span></div>
+    <div class="step"><b>4 · Chequeos</b><span>PyPI · npm · descargas · OSV (incl. MAL-) · GitHub, en paralelo.</span></div>
+    <div class="step"><b>5 · Puntuación</b><span>Señales → 0–100 → semáforo explicable.</span></div>
+    <div class="step"><b>6 · Veredicto</b><span>Nebius redacta y propone alternativas. El motor las verifica.</span></div>
+    <div class="step"><b>7 · Salida</b><span>Tarjeta + texto de respaldo + badge modelo/latencia.</span></div>
+  </div>
+  <div class="grid g3" style="margin-top:20px">
+    <div class="card"><h3>Estado</h3><p>Los Hosted Agents reinician variables en cada invocación. Todo va en <code>ctx.storage</code>: caché 24 h, último escaneo por sesión, contadores de fantasmas. Nunca texto del usuario.</p></div>
+    <div class="card"><h3>Reglas del entorno</h3><p><code>agent = Agent()</code> sin parámetros, solo <code>requests</code> (sin <code>httpx</code>), hilos con timeout de 3 s, máx. 25 paquetes.</p></div>
+    <div class="card"><h3>Plan B</h3><p>Si Agentverse no admite varios archivos, <code>bundle_agent.py</code> genera un solo <code>agent.py</code>. Se verifica el día 1.</p></div>
+  </div>
+</section>
+
+<!-- 7 scoring -->
+<section class="slide">
+  <div class="kick">Motor de señales</div>
+  <h2>Nueve señales con datos en vivo, una puntuación que se puede explicar.</h2>
+  <div class="scale"><div style="flex:25;background:#1f6b49">0–24 PERMITIR</div><div style="flex:35;background:#9a6700">25–59 REVISAR</div><div style="flex:40;background:#9b1f1f">60–100 BLOQUEAR</div></div>
+  <table class="t">
+    <tr><th>Señal</th><th>Fuente</th><th>Peso</th></tr>
+    <tr><td>No existe en el registro</td><td>PyPI / npm (404)</td><td class="red">BLOQUEAR</td></tr>
+    <tr><td>Aviso de paquete malicioso</td><td>OSV, IDs <code>MAL-</code></td><td class="red">BLOQUEAR</td></tr>
+    <tr><td>Typosquat de uno popular</td><td>Top 5.000 PyPI/npm local</td><td>+60</td></tr>
+    <tr><td>Muy nuevo</td><td>Primer release</td><td>+25 / +35</td></tr>
+    <tr><td>Vulnerabilidad conocida</td><td>OSV querybatch</td><td>+15 / +30, con versión corregida</td></tr>
+    <tr><td>Scripts al instalar</td><td>npm pre/postinstall</td><td>+20</td></tr>
+    <tr><td>Pocas descargas · deprecado · sin repo</td><td>Metadatos y APIs de descargas</td><td>+10 a +15</td></tr>
+  </table>
+  <p class="mut" style="margin-top:12px;font-size:14px">Contra falsos positivos: mapa de imports, librería estándar, imports relativos y un conjunto de evaluación de 50+ casos. Meta: 0 falsos BLOQUEAR en paquetes populares.</p>
+</section>
+
+<!-- 8 latency -->
+<section class="slide">
+  <div class="kick">Velocidad · límite del reto: 20 s</div>
+  <h2>Objetivo: p95 por debajo de 8 segundos.</h2>
+  <div style="max-width:900px;margin-top:16px" id="bars"></div>
+  <div class="card" style="max-width:900px;margin-top:18px;border-color:var(--mint)"><h3 class="mint">Guardia a los 12 s</h3><p>Si algo tarda, Bouncer responde con el veredicto determinista sin LLM. Nunca se pasa de 20 s.</p></div>
+</section>
+
+<!-- 9 compliance -->
+<section class="slide">
+  <div class="kick">Cumplimiento</div>
+  <h2>Los tres premios en un mismo proyecto.</h2>
+  <div class="grid g3">
+    <div class="card" style="border-color:#1f5a43"><h3 class="mint">Fetch.ai</h3><ul><li>Dirección <code>agent1q…</code> verificada</li><li>Link directo + prompt de una línea</li><li>Trabajo real con APIs en vivo &lt; 20 s</li><li>Contador <code>fetch_users_ping.py</code> sin bloquear</li></ul></div>
+    <div class="card" style="border-color:#1e4766"><h3 style="color:var(--blue)">Nebius</h3><ul><li>Modelo abierto vía <code>api.tokenfactory.nebius.com/v1</code></li><li><code>NEBIUS_MODEL_ID</code> en repo público</li><li>Modelo y latencia en cada tarjeta</li><li>Captura del consumo de tokens</li></ul></div>
+    <div class="card" style="border-color:#6a2c1f"><h3 style="color:#ff9e86">Shelled AI</h3><ul><li>Shelled construye el módulo de registros + typosquat</li><li>Link <code>app.shelled.ai/share/…</code> + commit</li><li>3 notas privadas escritas en el momento</li></ul></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Merry Shipmas</h3><p>En vivo desde el día 1 · 2 reseñas dadas y 2 recibidas · 1 cambio por feedback registrado · usuarios reales (20 pts).</p></div>
+</section>
+
+<!-- 10 two agents -->
+<section class="slide">
+  <div class="kick">Cómo trabajan dos agentes</div>
+  <h2>Contrato primero, una carpeta por agente, tú haces los merges.</h2>
+  <div class="lanes">
+    <div class="card" style="border-color:#3a2a5c"><h3 style="color:var(--vio)">Agente A · Claude Code</h3><p><b style="color:var(--txt)">Plataforma.</b> <code>agent/</code>: chat protocol, tarjetas, Nebius, telemetría, agente a agente, despliegue en Agentverse, MCP de Merry Shipmas.</p></div>
+    <div class="card" style="border-color:#244a1c"><h3 style="color:#a9e892">Agente B · Codex</h3><p><b style="color:var(--txt)">Motor.</b> <code>engine/</code>, <code>cli/</code>, <code>mcp_server/</code>: parsers, señales, puntuación, pruebas, evaluación. Nunca toca <code>agent/</code>.</p></div>
+    <div class="card" style="border-color:#4a3a0e"><h3 class="yel">Tú</h3><p><b style="color:var(--txt)">Producto.</b> Cuentas y claves, merges a <code>main</code> a la 1 PM y 9 PM, reseñas, usuarios y campaña.</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><h3>Contrato congelado</h3><p><code>Finding</code> y <code>Verdict</code> se definen en la primera hora. Cambiarlos requiere tu visto bueno.</p></div>
+    <div class="card"><h3>Sin esperas</h3><p>B entrega respuestas grabadas, así A prueba sin red y sin esperar a B.</p></div>
+    <div class="card"><h3>Bitácora</h3><p>Cada sesión termina con hecho / siguiente / bloqueos en <code>docs/STATUS.md</code>.</p></div>
+  </div>
+</section>
+
+<!-- 11 timeline -->
+<section class="slide">
+  <div class="kick">Plan por días · hora Bogotá</div>
+  <h2>Cinco días, cada uno con su puerta de control.</h2>
+  <div class="tl">
+    <div class="day"><div class="d">Mar 15</div><div class="n">Cimientos y en vivo</div><ul>
+      <li><span class="who wT">TÚ</span>Cuentas, repo público, Hosted Agent</li>
+      <li><span class="who wA">A</span>Chat protocol, prueba de tarjeta, bench Nebius</li>
+      <li><span class="who wB">B</span>Contrato, parsers, PyPI/npm, OSV</li>
+      <li><span class="who wS">SH</span>Módulo registros + typosquat</li></ul>
+      <div class="gate">Responde bien a la demo en &lt; 10 s. v0.1 publicada.</div></div>
+    <div class="day"><div class="d">Mié 16</div><div class="n">Producto completo</div><ul>
+      <li><span class="who wB">B</span>Todas las señales, MCP config, repos GitHub, 40 casos</li>
+      <li><span class="who wA">A</span>Tarjeta final, caché, badge Nebius, telemetría, guardia 12 s</li>
+      <li><span class="who wT">TÚ</span>Dar 2 reseñas, pedir 2</li></ul>
+      <div class="gate">Tarjeta en ASI:One, p95 &lt; 8 s. v0.2.</div></div>
+    <div class="day"><div class="d">Jue 17</div><div class="n">Ambición y usuarios</div><ul>
+      <li><span class="who wA">A</span>Agente a agente, Registro de Fantasmas</li>
+      <li><span class="who wB">B</span>CLI, servidor MCP, hook, reporte de precisión</li>
+      <li><span class="who wT">TÚ</span>Primeros usuarios externos</li></ul>
+      <div class="gate">2 reseñas recibidas, ≥ 10 usuarios, eval ≥ 95 %.</div></div>
+    <div class="day"><div class="d">Vie 18</div><div class="n">Feedback y campaña</div><ul>
+      <li><span class="who wA">A</span><span class="who wB">B</span>Cambio por feedback, registrado</li>
+      <li><span class="who wB">B</span>GitHub Action (si da tiempo), página</li>
+      <li><span class="who wT">TÚ</span>X, Reddit, LATAM, video 60–90 s</li></ul>
+      <div class="gate">Congelación a las 10:00 PM.</div></div>
+    <div class="day" style="border-color:var(--mint)"><div class="d">Sáb 19</div><div class="n">QA y entrega</div><ul>
+      <li>8–11 AM: QA de punta a punta</li>
+      <li>11 AM–12 PM: formularios y entrega</li>
+      <li>12–2:59 PM: margen</li>
+      <li>20–25 dic: revisión diaria 9 AM</li></ul>
+      <div class="gate">Entregado ≥ 15 h antes del cierre.</div></div>
+  </div>
+</section>
+
+<!-- 12 users -->
+<section class="slide">
+  <div class="kick">Usuarios reales · 20 de 100 puntos</div>
+  <div class="grid g2" style="align-items:center">
+    <div><div class="big amb">30+</div><p class="lead" style="margin-top:10px">usuarios únicos externos al cierre.</p></div>
+    <div>
+      <div class="card" style="margin-bottom:12px"><h3>El gancho</h3><p>"Pega lo que tu IA te dijo que instalaras." Se entiende en 5 segundos.</p></div>
+      <div class="card" style="margin-bottom:12px"><h3>Dónde</h3><p>Discord de Merry Shipmas (todos suben repos esta semana), X con GIF, comunidades dev LATAM, devs conocidos, Reddit donde se permita.</p></div>
+      <div class="card"><h3>Se comparte solo</h3><p>El top del Registro de Fantasmas: "los nombres que tu IA inventa".</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 risks -->
+<section class="slide">
+  <div class="kick">Riesgos</div>
+  <h2>Lo que puede salir mal y qué hacemos.</h2>
+  <table class="t">
+    <tr><th>Riesgo</th><th>Mitigación</th></tr>
+    <tr><td>Agentverse no admite varios archivos o secretos</td><td>Verificar el día 1. Bundler a un solo archivo; agente externo vía Mailbox como último recurso.</td></tr>
+    <tr><td>La tarjeta no se ve desde un Hosted Agent</td><td>Prueba el día 1. ASI:One cae a texto; dejamos Markdown bien formateado.</td></tr>
+    <tr><td>Pasarse de 20 s</td><td>Timeouts, caché, guardia a los 12 s.</td></tr>
+    <tr><td>Falsos positivos</td><td>Mapa de imports, stdlib, 50+ casos, REVISAR cuando hay duda.</td></tr>
+    <tr><td>Los dos agentes se pisan</td><td>Contrato congelado, carpetas propias, ramas, merges tuyos.</td></tr>
+    <tr><td>Pocos usuarios</td><td>Campaña desde el jueves, gancho simple, contenido compartible.</td></tr>
+    <tr><td>Agente inactivo mientras juzgan</td><td>Revisión diaria del 20 al 25, saldo Nebius cargado.</td></tr>
+  </table>
+</section>
+
+<!-- 14 scope -->
+<section class="slide">
+  <div class="kick">Alcance</div>
+  <h2>Qué es intocable y qué se corta si vamos tarde.</h2>
+  <div class="grid g3">
+    <div class="card" style="border-color:#1f5a43"><h3 class="mint">MVP · intocable</h3><p>Agente ASI:One, Python + npm, señales principales, tarjeta, badge Nebius, telemetría, evidencia Shelled, reseñas y cambio registrado.</p></div>
+    <div class="card" style="border-color:#5a4410"><h3 class="yel">Debería</h3><p>Repos de GitHub, configuración MCP, agente a agente, Registro de Fantasmas, CLI + servidor MCP, alternativas verificadas.</p></div>
+    <div class="card" style="border-color:#3a2a5c"><h3 style="color:var(--vio)">Stretch</h3><p>GitHub Action, badge para README, pago por escaneo profundo, más ecosistemas.</p></div>
+  </div>
+  <div class="card" style="margin-top:16px"><h3>Orden de corte</h3><p>Stretch → GitHub Action → CLI → alternativas verificadas → repos de GitHub. <b style="color:var(--txt)">El servidor MCP y el agente a agente se protegen</b>: son la historia que nos diferencia.</p></div>
+</section>
+
+<!-- 15 approve -->
+<section class="slide">
+  <div class="kick">Tu decisión</div>
+  <h2>¿Lo hacemos así?</h2>
+  <p class="lead">Marca lo que apruebas. Si algo no te convence, dime cuál y lo ajusto antes de arrancar.</p>
+  <div style="max-width:900px;margin-top:12px" id="approve">
+    <label class="chk"><input type="checkbox"><div><b>Dirección del producto</b><span>Bouncer como servicio de confianza para personas y agentes, no solo un detector.</span></div></label>
+    <label class="chk"><input type="checkbox"><div><b>Arquitectura</b><span>Hosted Agent con el motor dentro; superficies extra locales, sin servidores propios.</span></div></label>
+    <label class="chk"><input type="checkbox"><div><b>Reparto</b><span>A = Claude Code (plataforma), B = Codex (motor), Shelled = módulo de registros.</span></div></label>
+    <label class="chk"><input type="checkbox"><div><b>Calendario</b><span>Congelación el viernes 10 PM, entrega el sábado 12 PM.</span></div></label>
+    <label class="chk"><input type="checkbox"><div><b>Alcance y orden de corte</b><span>MVP intocable; se protegen el servidor MCP y el agente a agente.</span></div></label>
+  </div>
+  <div id="status" class="mut">0 de 5 aprobados</div>
+  <p class="mut" style="margin-top:16px;font-size:14px">Siguiente paso al aprobar: crear el repo y el Hosted Agent mínimo, y comprobar hoy que la tarjeta se ve en ASI:One.</p>
+</section>
+
+</main>
+<script>
+const deck=document.getElementById('deck'),slides=[...document.querySelectorAll('.slide')],nav=document.getElementById('nav'),ctr=document.getElementById('counter');
+slides.forEach((s,i)=>{const b=document.createElement('button');b.onclick=()=>s.scrollIntoView();nav.appendChild(b)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=slides.indexOf(e.target);[...nav.children].forEach((b,j)=>b.classList.toggle('on',j===i));ctr.textContent=(i+1)+' / '+slides.length;if(e.target.querySelector('#pipe'))runPipe();if(e.target.querySelector('#bars'))runBars();}}),{threshold:.55});
+slides.forEach(s=>io.observe(s));
+document.addEventListener('keydown',e=>{const i=[...nav.children].findIndex(b=>b.classList.contains('on'));if(['ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();slides[Math.min(i+1,slides.length-1)].scrollIntoView()}if(['ArrowUp','PageUp'].includes(e.key)){e.preventDefault();slides[Math.max(i-1,0)].scrollIntoView()}});
+
+const demos=[
+ {t:'Comando sugerido',in:'Is this safe?\npip install reqeusts langchain fake-ai-helper-999',note:'Un typosquat y un paquete inventado en la misma línea. Es el prompt de una línea para los jueces.',ov:'BLOCK',ttl:'2 de 3 bloqueados',rows:[['reqeusts','BLOCK','Typosquat de "requests" (letras invertidas).'],['fake-ai-helper-999','BLOCK','No existe en PyPI. Probablemente alucinado. Añadido al Registro de Fantasmas.'],['langchain','ALLOW','Publicado hace años, descargas altas, sin vulnerabilidades conocidas.']],safe:'pip install requests langchain',lat:'4.2'},
+ {t:'Código pegado',in:'import os, json\nimport cv2, yaml, sklearn\nfrom flask_secure_login import guard',note:'Ignora la librería estándar, traduce imports a paquetes reales y solo revisa lo instalable.',ov:'BLOCK',ttl:'1 de 4 bloqueado',rows:[['opencv-python','ALLOW','Import "cv2". Paquete establecido.'],['PyYAML','ALLOW','Import "yaml". Paquete establecido.'],['scikit-learn','ALLOW','Import "sklearn". Paquete establecido.'],['flask_secure_login','BLOCK','No existe en PyPI. Alternativa real sugerida y verificada.']],safe:'pip install opencv-python PyYAML scikit-learn flask-login',lat:'5.1'},
+ {t:'Configuración MCP',in:'{ "mcpServers": { "files": {\n  "command": "npx",\n  "args": ["-y", "@some-org/mcp-filesystem-pro"],\n  "env": { "GITHUB_TOKEN": "..." } } } }',note:'Extrae el paquete de npm detrás del servidor MCP y señala secretos que se le pasan.',ov:'REVIEW',ttl:'Revisar antes de instalar',rows:[['@some-org/mcp-filesystem-pro','REVIEW','Publicado hace 5 días · script postinstall · pocas descargas.'],['env: GITHUB_TOKEN','REVIEW','Se le entrega un token con acceso a tu cuenta.']],safe:'Usa un servidor de un publicador verificado o fija una versión revisada.',lat:'3.8'},
+ {t:'Repo de GitHub',in:'Audit github.com/usuario/mi-app',note:'Lee requirements.txt, pyproject.toml y package.json del repo público.',ov:'REVIEW',ttl:'2 hallazgos en 31 paquetes',rows:[['jinja2==2.4.1','REVIEW','Vulnerabilidades conocidas (OSV). Versión corregida disponible.'],['urllib3==1.26.4','REVIEW','Vulnerabilidad conocida. Actualizar.'],['29 paquetes más','ALLOW','Sin señales de riesgo.']],safe:'pip install "jinja2>=3.1" "urllib3>=2"',lat:'6.4'},
+ {t:'Otro agente',in:'CheckRequest {\n  "items": ["npm install expresss"],\n  "ecosystem_hint": "npm"\n}',note:'Un agente de programación pregunta antes de instalar y recibe JSON estructurado.',ov:'BLOCK',ttl:'CheckVerdict · BLOCK',rows:[['expresss','BLOCK','Typosquat de "express".']],safe:'npm install express',lat:'3.1'}
+];
+const colors={ALLOW:'#2b9a66',REVIEW:'#d08700',BLOCK:'#c92a2a'};
+const tabs=document.getElementById('tabs');
+function show(i){const d=demos[i];[...tabs.children].forEach((b,j)=>b.classList.toggle('on',j===i));
+ document.getElementById('din').textContent=d.in;document.getElementById('dnote').textContent=d.note;
+ document.getElementById('dcard').innerHTML=`<div class="vhead"><div class="light" style="background:${colors[d.ov]}"></div><div class="vtitle">${d.ov==='ALLOW'?'PERMITIR':d.ov==='REVIEW'?'REVISAR':'BLOQUEAR'} · ${d.ttl}</div></div>`+
+ d.rows.map(r=>`<div class="row"><div class="badge b-${r[1]}">${r[1]}</div><div><div class="rn">${r[0]}</div><div class="rr">${r[2]}</div></div></div>`).join('')+
+ `<div class="safe">✓ ${d.safe}</div><div class="btns"><span class="p">Comando seguro</span><span>Ver pruebas</span><span>Revisar otra cosa</span></div>`+
+ `<div class="foot"><span>⚡ modelo abierto · Nebius · 1.6 s</span><span>total ${d.lat} s</span></div>`;}
+demos.forEach((d,i)=>{const b=document.createElement('button');b.textContent=d.t;b.onclick=()=>show(i);tabs.appendChild(b)});show(0);
+
+let piped=false;function runPipe(){if(piped)return;piped=true;const st=[...document.querySelectorAll('#pipe .step')];let k=0;setInterval(()=>{st.forEach((s,j)=>s.classList.toggle('lit',j===k));k=(k+1)%st.length},900)}
+const bars=[['Ack',0.3],['Extracción',0.1],['Chequeos en paralelo',3],['Veredicto (Nebius)',2.5],['Total p95 objetivo',8],['Límite del reto',20]];
+let barred=false;function runBars(){if(barred)return;barred=true;const el=document.getElementById('bars');el.innerHTML=bars.map(b=>`<div class="bar"><label>${b[0]}</label><div class="tr"><div class="fl" style="width:0;${b[0]==='Límite del reto'?'background:#5a2a2a':''}${b[0].startsWith('Total')?'background:linear-gradient(90deg,#2b9a66,#3ddc97)':''}"></div></div><em>${b[1]} s</em></div>`).join('');
+ requestAnimationFrame(()=>setTimeout(()=>[...el.querySelectorAll('.fl')].forEach((f,i)=>{f.style.transition='width 1s ease '+(i*.12)+'s';f.style.width=(bars[i][1]/20*100)+'%'}),60))}
+const boxes=[...document.querySelectorAll('#approve input')],stt=document.getElementById('status');
+boxes.forEach(b=>b.onchange=()=>{const n=boxes.filter(x=>x.checked).length;stt.textContent=n===5?'✓ Todo aprobado. Arrancamos.':n+' de 5 aprobados';stt.className=n===5?'mint':'mut'});
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Verdict",
+  "type": "object",
+  "required": ["overall", "findings", "input_kind", "total_latency_ms", "errors"],
+  "properties": {
+    "overall": {"enum": ["ALLOW", "REVIEW", "BLOCK", "EMPTY"]},
+    "findings": {"type": "array", "items": {"$ref": "finding.schema.json"}},
+    "safe_command": {"type": ["string", "null"]},
+    "input_kind": {"enum": ["command", "code", "manifest", "mcp_config", "github_repo", "mixed", "unknown"]},
+    "phantoms": {"type": "array", "items": {"type": "string"}, "description": "Names with NOT_FOUND, for the Phantom Registry"},
+    "truncated": {"type": "boolean", "description": "True if more than 25 packages were found and the rest skipped"},
+    "model": {"type": ["string", "null"], "description": "Filled by agent/ (Nebius), never by engine"},
+    "llm_latency_ms": {"type": ["integer", "null"]},
+    "total_latency_ms": {"type": "integer"},
+    "errors": {"type": "array", "items": {"type": "string"}}
+  }
+}

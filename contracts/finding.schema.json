@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Finding",
+  "type": "object",
+  "required": ["name", "ecosystem", "verdict", "score", "reasons", "checked", "errors"],
+  "properties": {
+    "name": {"type": "string"},
+    "ecosystem": {"enum": ["pypi", "npm"]},
+    "version": {"type": ["string", "null"]},
+    "source_hint": {"type": ["string", "null"], "description": "Original token, e.g. import name 'cv2'"},
+    "verdict": {"enum": ["ALLOW", "REVIEW", "BLOCK"]},
+    "score": {"type": "integer", "minimum": 0, "maximum": 100},
+    "reasons": {"type": "array", "items": {"type": "object", "required": ["code", "detail", "source"],
+      "properties": {
+        "code": {"enum": ["NOT_FOUND", "MALICIOUS", "TYPOSQUAT", "VERY_NEW", "NEW", "LOW_DOWNLOADS",
+                          "INSTALL_SCRIPTS", "VULN_CRITICAL", "VULN_MODERATE", "DEPRECATED", "YANKED",
+                          "NO_REPO", "UNVERIFIED", "OK"]},
+        "detail": {"type": "string"},
+        "source": {"type": "string"},
+        "points": {"type": "integer"}
+      }}},
+    "fixed_version": {"type": ["string", "null"]},
+    "suggestion": {"type": ["string", "null"], "description": "Real package to use instead, verified to exist"},
+    "checked": {"type": "array", "items": {"type": "string"}},
+    "errors": {"type": "array", "items": {"type": "string"}}
+  }
+}
