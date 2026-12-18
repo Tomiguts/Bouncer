@@ -76,8 +76,8 @@ def _top_reason(f: dict) -> str:
 def render_verdict(v: dict) -> str:
     """Short verdict: one line per package, safe command, latency footer."""
     overall = v.get("overall", "EMPTY")
-    if overall == "EMPTY" or not v.get("findings"):
-        return INTRO["en"]
+    if not v.get("findings"):
+        return INTRO["en"] if overall == "EMPTY" else render_unparsed(v)
     lines = [f"{ICON[overall]} {overall}: {HEADLINE[overall]}", ""]
     for f in v["findings"]:
         line = f"{ICON[f['verdict']]} {f['verdict']}  {f['name']}{_version(f)} ({ECO.get(f['ecosystem'], f['ecosystem'])})"
@@ -136,6 +136,18 @@ def render_phantoms(v: dict) -> str:
         return "No phantom packages in the last check: every name exists in its registry."
     return ("👻 These names do not exist in the registry. AI assistants often invent them, "
             "and attackers register them later:\n" + "\n".join(f"• {n}" for n in names))
+
+
+def render_unparsed(v: dict, lang: str = "en") -> str:
+    """REVIEW/BLOCK with no findings: an install command whose packages could not be read."""
+    why = "; ".join(v.get("errors") or []) or "unreadable package specification"
+    if lang == "es":
+        return (f"⚠️ REVIEW: veo un comando de instalación, pero no pude leer sus paquetes ({why}). "
+                "No lo instales todavía. Revisa el nombre y la versión y envíalo de nuevo, "
+                'p. ej. pip install "requests>=2.33.0".')
+    return (f"⚠️ REVIEW: I see an install command but could not read its packages ({why}). "
+            "Do not install it yet. Check the name and version and send it again, "
+            'e.g. pip install "requests>=2.33.0".')
 
 
 def render_timeout(seconds: float) -> str:

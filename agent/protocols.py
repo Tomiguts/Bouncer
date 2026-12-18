@@ -13,6 +13,7 @@ from uagents_core.contrib.protocols.chat import (
 )
 
 from bouncer_engine import check
+from fetch_users_ping import track_shipmas_user
 from render import (
     HELP,
     INTRO,
@@ -21,6 +22,7 @@ from render import (
     render_phantoms,
     render_safe,
     render_timeout,
+    render_unparsed,
     render_verdict,
 )
 
@@ -100,6 +102,7 @@ async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
     text = (msg.text() or "").strip()
     if not text:
         return
+    track_shipmas_user(sender)  # background, hashed sender, no message text sent
     command = route(text)
     lang = detect_lang(text)
     # Debug aid for routing: only short, non-package messages (no code or configs) are logged.
@@ -124,7 +127,12 @@ async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
                     f"check overall={verdict['overall']} packages={len(verdict['findings'])} "
                     f"engine_ms={verdict['total_latency_ms']} wall_s={elapsed:.2f}"
                 )
-                answer = render_verdict(verdict) if verdict["findings"] else INTRO[lang]
+                if verdict["findings"]:
+                    answer = render_verdict(verdict)
+                elif verdict["overall"] in ("REVIEW", "BLOCK"):
+                    answer = render_unparsed(verdict, lang)
+                else:
+                    answer = INTRO[lang]
                 if verdict["findings"]:
                     try:
                         ctx.storage.set(_last_key(sender), verdict)
