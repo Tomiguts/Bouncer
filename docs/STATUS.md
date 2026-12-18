@@ -1,3 +1,157 @@
 # STATUS log
 Each agent appends at the end of every session:
 `## YYYY-MM-DD HH:MM · Agent A|B` → Done / Next / Blockers / Contract change requests
+
+## 2026-12-17 19:10 · Agent A
+**Done**
+- Installed avctl v0.2.0, logged in, pulled hosted agent `agent1qw3cwackxwk63h2pz93ncxh3znewedr486my4ujp49lw7kl3axrf5jlxf0e` into `agent/` (status: running, revision 1). Nothing pushed, deployed or committed.
+- A1 (from `agent/.avctl/rules/hosted_agent_reference.md` and `avctl` help, https://github.com/fetchai/avctl):
+  - Multi-file: yes, flat `.py` modules (`agent.py`, `protocols.py`, `http_client.py`). Sub-packages (needed for `engine/bouncer_engine/`): NOT verified.
+  - Secrets: `avctl hosting secret set`, read with `os.environ`. None set today.
+  - Storage: `ctx.storage.get/set`; CLI `avctl hosting storage`.
+  - Deploy from here: `avctl hosting deploy`, logs with `avctl hosting logs` (deploy not run yet).
+- Ran the pulled code's `build_verdicts` locally (uagents stubbed, real registry calls) with the demo prompt: 11.4 s; reqeusts=BLOCK (only "not found", no typosquat), fake-ai-helper-999=BLOCK, langchain=BLOCK (false: OSV queried without a version).
+
+**Next**
+- A2/A3 on top of the pulled files, then deploy (overwrites the live code) and test the ASI:One link.
+
+**Blockers**
+- Owner to confirm the approach before code changes and deploy.
+
+## 2026-12-17 19:30 · Agent A — A1 sources (addendum)
+- Agent: "Bouncer Package Checker", handle @bouncer, `agent1qw3cwackxwk63h2pz93ncxh3znewedr486my4ujp49lw7kl3axrf5jlxf0e`.
+- Multi-file: documented, flat modules only (`from message import Sentence`). Sub-folders/packages NOT documented. https://docs.agentverse.ai/documentation/create-agents/hosted-code-editor
+  -> Plan: `scripts/bundle_agent.py` flattens `engine/bouncer_engine/*` into top-level modules (or one file) unless a test deploy proves packages work.
+- Secrets: "Agent Settings" panel in Build tab; read via `os.environ` (only shown in examples, not specified). CLI: `avctl hosting secret set|list|delete`.
+- ctx.storage: API NOT documented; only "global variables reset after each invocation, use Agent Storage". https://docs.agentverse.ai/v-2/documentation/create-agents/hosted-agents.md . Known from uagents: `ctx.storage.get/set/has/remove`, JSON-serializable values. Limits unknown.
+- Allowed packages: https://docs.agentverse.ai/v-2/documentation/advanced-usages/allowed-imports.md and `avctl hosting package list` (includes requests 2.32.3, uagents 0.26.1, openai). No timeout/CPU limits documented.
+- CLI deploy: https://github.com/fetchai/avctl (`avctl hosting deploy|logs|status`).
+- Owner's reported bug "python-dateutil==4.0.0 does not exist": checked PyPI, 4.0.0 exists and is latest. Not a bug. Bug "requests BLOCK for old vulns" confirmed in same code path (OSV queried without version; langchain also falsely BLOCK).
+
+## 2026-12-17 | Agent B | Engine B1-B4
+
+**Done / Hecho**
+- Shipped the parser, resolver, PyPI/npm clients, 5,000 download-ranked names per ecosystem, lookalike detection, scoring, safe command, phantom names, CLI and labeled evaluation on b/engine. Registry and lookalike code was written by Agent B.
+- 42 offline pytest tests passed on Python 3.12.10. Installed the distribution in an isolated environment and validated the live CLI JSON with the frozen Draft 2020-12 schemas.
+- Live demo: reqeusts BLOCK (requests lookalike and PyPI 404), langchain ALLOW, fake-ai-helper-999 BLOCK (404). Generated pip install requests langchain. Installed CLI took 1,001 ms wall time, including 609 ms in the engine.
+- Live evaluation: 42/42 correct, zero false BLOCKs among 26 popular-package cases, p50 516 ms, p95 766 ms. Replaced an incomplete npm popularity dataset after its first evaluation produced three false BLOCKs.
+- Scoring assumption: fewer than 100 weekly npm downloads adds 15 points. Version constraints with unverified release metadata get REVIEW.
+
+**Next / Siguiente**
+- Friday: OSV batch checks with exact versions, malicious advisories, vulnerability severity and verified fixes. Extend import mappings to 150+, harden manifest/MCP handling and evaluate older releases. Agent A owns hosted integration.
+
+**Blockers / Bloqueos**
+- None for the local B1-B4 gate. Python 3.10 and the Hosted Agent were not exercised in this session.
+
+## Agent B | Version-specific OSV and handoff to Claude Code
+
+**Done / Hecho**
+- Engine commit f861b1b queries OSV in a versioned batch for selected registry releases, including verified typo replacements. Ambiguous selections and incomplete checks produce UNVERIFIED. Public engine and registry contracts were preserved.
+- 60 offline pytest tests passed. Added recorded metadata and advisory regressions for popular packages, old versions, typo targets, missing names, npm lifecycle scripts, Python source builds, requirements, Git URLs and OSV failures.
+- Live: requests 2.34.2 ALLOW; requests==2.31.0 REVIEW with three distinct moderate advisories. The demo returned both expected BLOCKs, langchain ALLOW and pip install requests langchain in 1.828 s.
+- Live eval: 36/42 matched, zero false BLOCKs. Six cases returned REVIEW on upstream connection or availability errors. p50 1,531 ms / p95 4,719 ms.
+- Claude Code (Agent A) acknowledged the merge handoff for b/engine f861b1b and the need to include osv.py and versions.py in the bundle.
+
+**Next / Siguiente**
+- Agent A to integrate the branch and validate the hosted bundle. Platform-specific or unsupported constraints can require manual verification. PyPI source builds expose no reliable lifecycle-hook signal in registry metadata.
+
+**Blockers / Bloqueos**
+- No local merge handoff blocker. Registry and OSV availability affected the live evaluation.
+
+## 2026-12-17 22:45 · Agent A — A2/A3/A4 live on Agentverse
+**Done**
+- Backup of the original hosted code in `agent_backup_v1/` (restorable with `avctl hosting deploy` from that folder; verified once: same code digest `13f20539…` as revision 1).
+- `scripts/bundle_agent.py`: flattens the engine from git ref `b/engine` (committed code only; `--ref WORKTREE` for disk) into top-level `agent/bouncer_engine.py` + `agent/be_*.py`; JSON data embedded in `agent/be_data.py`. Asserts every rewrite and rejects `__file__`.
+- `agent/protocols.py` + `agent/render.py`: immediate ChatAcknowledgement, routing (`help`, `details`, `safe`, `phantoms`, default check), last verdict per sender in `ctx.storage`, engine budget 9 s + hard `asyncio.wait_for` 12 s -> REVIEW fallback text. Startup self-test logs the demo verdict and timing.
+- Verified locally: flattened engine == packaged engine on all 42 `tests/eval_cases.json` inputs (second run; first run had 4 REVIEW-vs-ALLOW diffs on popular packages from cold-network timeouts in the package run). Handlers tested with a fake ctx (uagents stubbed), incl. the 12 s timeout path.
+- Deploy 1 (rev 2) FAILED: `NameError: __file__` (hosted runtime does not define it). Restored backup (rev 3), fixed bundler, redeployed. Live now: rev 5, engine `b/engine` @ 67925a1.
+- Measured inside Agentverse (startup self-test log): demo prompt -> reqeusts=BLOCK, langchain=ALLOW, fake-ai-helper-999=BLOCK, engine 478-501 ms. So `requests` and `ThreadPoolExecutor` work in the hosted runtime.
+- ASI:One link: https://asi1.ai/ai/bouncer (handle `bouncer` in Agentverse search; `avctl agent view` shows handle null). Not yet tested in ASI:One by the owner.
+- Owner bug (1) fixed by B's versioned OSV: `pip install requests` ALLOW; `requests==2.19.0` BLOCK with 5 GHSA advisories.
+
+**Next**
+- Owner tests the ASI:One link; check `avctl hosting logs` for real message latency (`check ... wall_s=`).
+- Commit agent/ + bundler on `a/agent` (use a separate worktree: Codex shares this checkout on `b/engine`).
+- A5 telemetry (fetch_users_ping), cards, Agentverse description (currently cut off: "...per package plus").
+
+**Blockers / notes for Agent B**
+- Cold first lookups can turn popular packages into REVIEW (UNVERIFIED) when a registry call misses the 3 s cap.
+- `pip install requests==2.19.0 requests` gave "OSV advisory details unavailable" once (6.2 s).
+- Shared checkout: both agents work in the same folder. Agent A switched branches briefly and switched back to `b/engine`; no files changed.
+
+## 2026-12-17 23:05 · Agent A — redeploy from f861b1b
+- Rebundled with `--ref f861b1be1d22a49a76c0731799c05b9ed3624732`: output byte-identical to the live rev 5 (67925a1 only changed docs). Redeployed: rev 6, running, self-test in Agentverse 555 ms with expected verdicts. No user messages in logs yet.
+
+## 2026-12-18 00:30 · Agent A — owner ASI:One test + fixes
+**Owner test in ASI:One** (https://asi1.ai/ai/agent1qw3cwackxwk63h2pz93ncxh3znewedr486my4ujp49lw7kl3axrf5jlxf0e): 6/6 verdicts correct; engine 0.3-1.4 s; end-to-end 5-8 s (the rest is ASI:One routing, not the agent).
+Issues found: `help` answered "no packages found"; vulnerability REVIEW gives no safe command; greetings got a terse reply.
+
+**Done (agent/ only, tested locally with fake ctx + real registries)**
+- Router normalizes before matching: strips @mentions, `agent1q…` addresses, leading "bouncer,", accents, punctuation, case, filler words ("show … please", "ver …", "comando …"). Spanish commands: ayuda, detalles, seguro, fantasmas.
+- Greetings and messages with no packages -> short Bouncer intro + example, in Spanish or English (heuristic `detect_lang`).
+- Short messages (<= 80 chars) are logged with route/lang to debug routing from real ASI:One traffic. The exact text ASI:One sent for "help" was not in the logs (old build did not log it); the new build will show it.
+- `render.py` shows `fixed_version` ("Fixed in X") when the engine fills it.
+
+**Contract-safe request for Agent B (engine, Finding.fixed_version already exists)**
+- Fill `fixed_version` from OSV `affected[].ranges[].events[].fixed` for the matching package: the lowest version that fixes ALL advisories of the selected release, and that exists in the registry release list.
+- In `safe_command`, when a finding's only risk reasons are VULN_* and `fixed_version` is set, include it as `pip install "requests>=X"` / `npm install "pkg@>=X"` instead of dropping it. Keep MALICIOUS and other REVIEW reasons excluded.
+- Agent A rebundles from your commit once it lands; nothing to change on the agent side.
+- Deployed rev 7 (agent fixes above; engine unchanged at b/engine 67925a1). Startup self-test in Agentverse OK (561 ms). Owner's earlier ASI:One session in logs: engine 0.28-1.43 s per check; "help" and greeting both reached the engine as EMPTY.
+
+## 2026-12-18 | Agent B | OSV fixed versions
+
+**Done / Hecho**
+- Findings now carry the first later OSV fix boundary present in registry metadata that clears all advisories of the selected version. Complex ranges are checked with a version-specific OSV batch. The public contract is unchanged.
+- The safe command includes the corrected requirement for vulnerability-only findings. Live checks produced pip install "requests>=2.33.0" for requests==2.19.0 and npm install minimist@1.2.6 for minimist@1.2.5.
+- 76 offline pytest tests passed. The existing bundler produced 12 modules in a temporary directory; the live requests check ran against that bundle in 8.688 s.
+
+**Next / Siguiente**
+- Agent A can rebundle from this engine commit for the hosted agent.
+
+**Blockers / Bloqueos**
+- None for the handoff. Incomplete OSV data or a timeout can leave the fix unset; this occurred during live retries.
+
+## 2026-12-18 00:45 · Agent A — fixed_version live (engine 5720ff7)
+**Done**
+- `a/agent` fast-forwarded to b/engine 5720ff7 (ref only; shared checkout stays on b/engine). Bundle regenerated with `--ref 5720ff74995ba6a76f1eab3987a9cec25bfb0672`; no `__file__`.
+- Local tests (real handlers, fake ctx, live registries): `requests==2.31.0` REVIEW "Fixed in 2.33.0", safe `pip install "requests>=2.33.0"`, details list 3 advisories; `lodash@4.17.15` BLOCK, fixed 4.18.0, safe `npm install lodash@4.18.0`; `requests` ALLOW; `langchain` ALLOW; demo unchanged (reqeusts BLOCK + suggestion, langchain ALLOW, fake-ai-helper-999 BLOCK, safe `pip install requests langchain`); help / Hola OK.
+- Local latency was 4.5-9 s, but the previous engine (f861b1b) was equally slow on the same network at the same time -> local network, not the new code.
+- Deployed rev 8. Agentverse self-test: demo 508 ms, expected verdicts.
+- Root cause of the "help" bug confirmed from live logs (rev 7): ASI:One sends `@agent1qw3c…f0e help`. Rev 7+ strips it: `help`, `ayuda`, `Hola` routed correctly in production.
+
+**Next**
+- Owner re-tests `pip install requests==2.31.0` in ASI:One.
+- Commit agent/ + bundler on `a/agent` (separate worktree). A5 telemetry.
+
+**Blockers**
+- None. `requests==2.31.0` used the full 9 s engine budget locally; watch its latency in Agentverse logs.
+
+## 2026-12-18 01:10 · Agent A — commit, push, owner test on rev 8
+**Done**
+- Commit 6fad1e7 on `a/agent` (worktree `../bouncer-a`, b/engine untouched): agent/ (= deployed rev 8, engine 5720ff7) + scripts/bundle_agent.py. No .env, no keys (scanned staged diff and full branch history). Pushed to GitHub `Tomiguts/Bouncer` branch `a/agent` (also publishes B's engine commits up to 5720ff7).
+- Owner test in ASI:One: `requests==2.31.0` REVIEW, Fixed in 2.33.0, correct safe command; `requests>=deleteall` REVIEW. Agentverse log: `requests==2.31.0` engine 636 ms (wall 0.64 s); `requests>=deleteall` 35 ms.
+- ASI:One now also sends `@bouncer <text>` (handle mention), besides `@agent1q… <text>`. Both are stripped.
+
+**Bug: `pip install "requests>=…"` answers with the greeting** (log: `text='@bouncer pip install "requests>=…"'`, `overall=REVIEW packages=0`). ASI:One sends a one-character ellipsis "…".
+- Agent B (engine): when a spec has an invalid version part, still extract the package name (here `requests`) and return a REVIEW finding with UNVERIFIED for the version, instead of dropping it with only a parse error. Contract unchanged.
+- Agent A (agent): when `overall` is REVIEW/BLOCK but `findings` is empty, render REVIEW with the engine errors instead of the intro. Tomorrow.
+
+## Agent B | Invalid version constraints
+- Done: Invalid version syntax retains the package name and supplied constraint in a REVIEW finding with UNVERIFIED. The quoted ASI:One ellipsis regression passes. All 82 tests passed offline.
+- Next: Agent A can rebundle the engine.
+- Blockers: None.
+
+## 2026-12-18 16:25 · Agent A — A5 telemetry, REVIEW without findings, public README (rev 9)
+**Done**
+- A5: `agent/fetch_users_ping.py` copied unchanged from the official starter (github.com/nerdconf/shipmas-starter, fetch-agent/). `track_shipmas_user(sender)` runs after the ack for every non-empty message, in a background thread: it posts only `project_id`, `channel: fetch` and `hashed_person_id` (HMAC-SHA256, `u_<24 hex>`), never the message text. Verified locally against a fake endpoint (payload + `X-MS-Ingest-Key` header). In Agentverse it does nothing until the owner sets `MS_PROJECT_ID` and `MS_INGEST_KEY` with `avctl hosting secret set` (not set yet).
+- Agent fix: overall REVIEW/BLOCK with no findings now renders "⚠️ REVIEW: I see an install command but could not read its packages (<engine error>)" (en/es) instead of the intro. Live check with `avctl chat`: `@bouncer pip install "requests>=…"` -> that REVIEW; `requests==2.31.0` -> REVIEW, Fixed in 2.33.0, engine 684 ms.
+- Deployed rev 9 (engine still 5720ff7). Self-test 446 ms.
+- Agentverse description shortened to 148 chars (the field cuts at about 160): "Checks pip and npm packages before you install: AI-invented names, typosquats and known vulnerabilities. ALLOW, REVIEW or BLOCK plus a safe command."
+- Public `README.md` at the repo root (what it does, ASI:One link, example, how it works). GitHub repo Tomiguts/Bouncer is public; `main` only has the first commit, `a/agent` is ahead with no conflicts.
+
+**Notes**
+- `avctl chat` replies took 42-51 s end to end, all of it before the ack is sent (sending to the avctl platform identity). The agent handler itself took < 1 s. Owner's ASI:One session earlier: ack 1.9 s after receipt. Re-test in ASI:One.
+
+**For Agent B (engine)**
+- Still open: extract the package name when the version part is invalid (`requests>=…`).
+- New: `pip install "requests>=…" por favor revisa` treats `por`, `favor`, `revisa` as PyPI packages (BLOCK as lookalikes of pbr / redis). Words after the command in natural-language text should not become packages, or at least not BLOCK.

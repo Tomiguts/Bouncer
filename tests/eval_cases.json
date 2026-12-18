@@ -1,0 +1,228 @@
+[
+  {
+    "text": "pip install requests",
+    "name": "requests",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install langchain",
+    "name": "langchain",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install numpy",
+    "name": "numpy",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install pandas",
+    "name": "pandas",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install scipy",
+    "name": "scipy",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install flask",
+    "name": "flask",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install django",
+    "name": "django",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install pydantic",
+    "name": "pydantic",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install fastapi",
+    "name": "fastapi",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install pillow",
+    "name": "pillow",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install setuptools",
+    "name": "setuptools",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install urllib3",
+    "name": "urllib3",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install certifi",
+    "name": "certifi",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install packaging",
+    "name": "packaging",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install boto3",
+    "name": "boto3",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install pytest",
+    "name": "pytest",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "npm install express",
+    "name": "express",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "npm install lodash",
+    "name": "lodash",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "npm install semver",
+    "name": "semver",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "npm install debug",
+    "name": "debug",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "npm install ms",
+    "name": "ms",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "npm install chalk",
+    "name": "chalk",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "npm install react",
+    "name": "react",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "npm install typescript",
+    "name": "typescript",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "npm install axios",
+    "name": "axios",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "npm install commander",
+    "name": "commander",
+    "verdict": "ALLOW"
+  },
+  {
+    "text": "pip install reqeusts",
+    "name": "reqeusts",
+    "verdict": "BLOCK",
+    "code": "TYPOSQUAT"
+  },
+  {
+    "text": "pip install requsets",
+    "name": "requsets",
+    "verdict": "BLOCK",
+    "code": "TYPOSQUAT"
+  },
+  {
+    "text": "pip install numppy",
+    "name": "numppy",
+    "verdict": "BLOCK",
+    "code": "TYPOSQUAT"
+  },
+  {
+    "text": "pip install panads",
+    "name": "panads",
+    "verdict": "BLOCK",
+    "code": "TYPOSQUAT"
+  },
+  {
+    "text": "pip install pydatnic",
+    "name": "pydatnic",
+    "verdict": "BLOCK",
+    "code": "TYPOSQUAT"
+  },
+  {
+    "text": "pip install flaks",
+    "name": "flaks",
+    "verdict": "BLOCK",
+    "code": "TYPOSQUAT"
+  },
+  {
+    "text": "pip install matplotilb",
+    "name": "matplotilb",
+    "verdict": "BLOCK",
+    "code": "TYPOSQUAT"
+  },
+  {
+    "text": "npm install expresss",
+    "name": "expresss",
+    "verdict": "BLOCK",
+    "code": "TYPOSQUAT"
+  },
+  {
+    "text": "npm install lodahs",
+    "name": "lodahs",
+    "verdict": "BLOCK",
+    "code": "TYPOSQUAT"
+  },
+  {
+    "text": "npm install reaact",
+    "name": "reaact",
+    "verdict": "BLOCK",
+    "code": "TYPOSQUAT"
+  },
+  {
+    "text": "npm install axois",
+    "name": "axois",
+    "verdict": "BLOCK",
+    "code": "TYPOSQUAT"
+  },
+  {
+    "text": "pip install fake-ai-helper-999",
+    "name": "fake-ai-helper-999",
+    "verdict": "BLOCK",
+    "code": "NOT_FOUND"
+  },
+  {
+    "text": "pip install bouncer-fictional-analytics-999",
+    "name": "bouncer-fictional-analytics-999",
+    "verdict": "BLOCK",
+    "code": "NOT_FOUND"
+  },
+  {
+    "text": "pip install bouncer-fictional-charts-999",
+    "name": "bouncer-fictional-charts-999",
+    "verdict": "BLOCK",
+    "code": "NOT_FOUND"
+  },
+  {
+    "text": "npm install bouncer-fictional-renderer-999",
+    "name": "bouncer-fictional-renderer-999",
+    "verdict": "BLOCK",
+    "code": "NOT_FOUND"
+  },
+  {
+    "text": "npm install bouncer-fictional-metrics-999",
+    "name": "bouncer-fictional-metrics-999",
+    "verdict": "BLOCK",
+    "code": "NOT_FOUND"
+  }
+]
