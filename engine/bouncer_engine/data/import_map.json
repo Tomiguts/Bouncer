@@ -1,0 +1,19 @@
+{
+  "cv2": "opencv-python",
+  "yaml": "PyYAML",
+  "sklearn": "scikit-learn",
+  "PIL": "Pillow",
+  "bs4": "beautifulsoup4",
+  "dotenv": "python-dotenv",
+  "Crypto": "pycryptodome",
+  "dateutil": "python-dateutil",
+  "jwt": "PyJWT",
+  "serial": "pyserial",
+  "flask_sqlalchemy": "Flask-SQLAlchemy",
+  "googleapiclient": "google-api-python-client",
+  "OpenSSL": "pyOpenSSL",
+  "fitz": "PyMuPDF",
+  "attr": "attrs",
+  "magic": "python-magic",
+  "lxml": "lxml"
+}

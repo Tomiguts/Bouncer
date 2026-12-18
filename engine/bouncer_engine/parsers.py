@@ -1,0 +1,127 @@
+"""Extract package references without executing user input."""
+import json
+import re
+import shlex
+from dataclasses import dataclass, field
+
+COMMAND = re.compile(
+    r"(?<![\w./-])(?:(?:python3?\s+-m\s+|uv\s+)?pip3?\s+install|"
+    r"(?:poetry|uv)\s+add|pipx\s+install|npm\s+(?:i|install|add)|"
+    r"(?:yarn|pnpm)\s+add|npx|bunx|uvx)\b"
+)
+PY_SPEC = re.compile(r"([a-zA-Z0-9](?:[\w.-]*[a-zA-Z0-9])?)(?:\[[\w,.-]+\])?"
+                     r"((?:(?:===?|~=|[<>]=?|!=)[\w.*+!-]+,?)+)?", re.ASCII)
+NPM_SPEC = re.compile(r"((?:@[\w.-]+/)?[a-z0-9][\w.-]*)(?:@([\w.^~*+-]+))?", re.ASCII)
+VALUE_FLAGS = frozenset("-i --index-url --extra-index-url -r --requirement -c --constraint "
+                        "--registry --prefix --cache-dir --python -f --find-links -e --editable".split())
+
+
+@dataclass(frozen=True)
+class Candidate:
+    name: str
+    ecosystem: str
+    version: str | None = None
+    imported: bool = False
+
+
+@dataclass
+class Parsed:
+    kind: str = "unknown"
+    items: list = field(default_factory=list)
+    errors: list = field(default_factory=list)
+
+
+def spec(out, token, eco):
+    match = (PY_SPEC if eco == "pypi" else NPM_SPEC).fullmatch(token)
+    if match:
+        out.items.append(Candidate(match[1], eco, match[2]))
+    else:
+        out.errors.append("Unsupported package specification")
+
+
+def command(out, cmd, args):
+    runner = cmd in ("uvx", "npx", "bunx")
+    eco = "npm" if cmd.split()[0] in ("npm", "npx", "bunx", "yarn", "pnpm") else "pypi"
+    skip = False
+    for token in args:
+        if skip:
+            skip = False
+        elif token in VALUE_FLAGS:
+            skip = True
+            out.errors.append("External install option was not evaluated")
+        elif token.startswith("-"):
+            continue
+        else:
+            spec(out, token, eco)
+            if runner:
+                break
+
+
+def parse(text):
+    out = Parsed()
+    if not isinstance(text, str) or not text.strip():
+        return out
+    text = text.strip()
+    if re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/?", text):
+        return Parsed("github_repo", errors=["Repository contents were not checked"])
+    if text.startswith("{"):
+        data = json.loads(text)
+        if not isinstance(data, dict):
+            return out
+        if "mcpServers" in data:
+            out.kind = "mcp_config"
+            for server in data["mcpServers"].values():
+                if any(re.search("secret|token|password|key", k, re.I) for k in server.get("env", {})):
+                    out.errors.append("MCP config references a secret environment variable")
+                if server.get("command") in ("npx", "uvx", "bunx"):
+                    command(out, server["command"], server.get("args", []))
+            return out
+        out.kind = "manifest"
+        for key in ("dependencies", "devDependencies"):
+            for name, version in data.get(key, {}).items():
+                spec(out, name + "@" + version, "npm")
+        return out
+    if re.search(r"(?m)^\[(project|tool\.poetry(?:\.dependencies)?)\]", text):
+        out.kind = "manifest"
+        try:
+            import tomllib
+        except ImportError:
+            out.errors.append("TOML parsing requires Python 3.11 or newer")
+            return out
+        doc = tomllib.loads(text)
+        for dep in doc.get("project", {}).get("dependencies", []):
+            spec(out, dep.replace(" ", ""), "pypi")
+        for name, constraint in doc.get("tool", {}).get("poetry", {}).get("dependencies", {}).items():
+            if name != "python":
+                v = constraint if isinstance(constraint, str) else constraint.get("version", "*")
+                out.items.append(Candidate(name, "pypi", None if v == "*" else v))
+        return out
+    kinds = set()
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith(("#", "//", "\x60\x60\x60")):
+            continue
+        match = COMMAND.search(line)
+        if match and not line.startswith(("import ", "from ", "'", '"', "print(")):
+            kinds.add("command")
+            args = re.split(r"&&|\|\||[;|]", line[match.end():], maxsplit=1)[0]
+            command(out, match[0], shlex.split(args, comments=True))
+            continue
+        js = re.findall(r"""(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]""", line)
+        if js:
+            kinds.add("code")
+            out.items.extend(Candidate(n, "npm", imported=True) for n in js)
+        elif line.startswith(("from ", "import ")):
+            kinds.add("code")
+            if line.startswith("from "):
+                names = [line.split()[1]]
+            else:
+                names = [n.strip().split()[0] for n in line[7:].split("#")[0].split(",") if n.strip()]
+            out.items.extend(Candidate(n, "pypi", imported=True) for n in names)
+        else:
+            dep = line.split("#")[0].split(";")[0].strip()
+            if PY_SPEC.fullmatch(dep):
+                kinds.add("manifest")
+                spec(out, dep, "pypi")
+    out.kind = kinds.pop() if len(kinds) == 1 else ("mixed" if kinds else "unknown")
+    return out
