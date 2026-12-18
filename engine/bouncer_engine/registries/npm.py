@@ -4,10 +4,11 @@ from urllib.parse import quote
 import requests
 
 from .common import registry
+from ..versions import select_release
 
 
-def metadata(data):
-    version = data["dist-tags"]["latest"]
+def metadata(data, version=None):
+    version = version or data["dist-tags"]["latest"]
     latest = data["versions"][version]
     repo = latest.get("repository") or data.get("repository")
     if isinstance(repo, dict):
@@ -29,12 +30,27 @@ def downloads(name, timeout):
         return None
 
 
-def check_npm(name: str, timeout: float = 3.0) -> dict:
+def lookup(name, timeout, unpack):
     with ThreadPoolExecutor(max_workers=2) as pool:
         count = pool.submit(downloads, name, timeout)
-        result = registry(name, "npm", "https://registry.npmjs.org/{}", metadata, timeout)
+        result = registry(name, "npm", "https://registry.npmjs.org/{}", unpack, timeout)
         if result["exists"]:
             result["weekly_downloads"] = count.result()
             if result["weekly_downloads"] is None:
                 result["error"] = "npm weekly downloads unavailable"
         return result
+
+
+def check_npm(name: str, timeout: float = 3.0) -> dict:
+    return lookup(name, timeout, metadata)
+
+
+def release_info(name, rule, timeout):
+    def unpack(data):
+        latest = data["dist-tags"]["latest"]
+        version = select_release(data["versions"], rule, "npm", latest, data["dist-tags"])
+        info = dict(metadata(data, version), selected=version, latest_version=latest)
+        if version is None:
+            info.update(has_install_scripts=None, deprecated=False)
+        return info
+    return lookup(name, timeout, unpack)

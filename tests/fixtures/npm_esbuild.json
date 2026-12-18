@@ -1,0 +1,24 @@
+{
+  "source": "https://registry.npmjs.org/esbuild",
+  "status": 200,
+  "body": {
+    "dist-tags": {
+      "latest": "0.28.2"
+    },
+    "time": {
+      "created": "2017-11-26T05:52:58.272Z"
+    },
+    "versions": {
+      "0.28.2": {
+        "scripts": {
+          "postinstall": "node install.js"
+        },
+        "repository": {
+          "url": "git+https://github.com/evanw/esbuild.git",
+          "type": "git"
+        },
+        "name": "esbuild"
+      }
+    }
+  }
+}

@@ -11,7 +11,7 @@ COMMAND = re.compile(
 )
 PY_SPEC = re.compile(r"([a-zA-Z0-9](?:[\w.-]*[a-zA-Z0-9])?)(?:\[[\w,.-]+\])?"
                      r"((?:(?:===?|~=|[<>]=?|!=)[\w.*+!-]+,?)+)?", re.ASCII)
-NPM_SPEC = re.compile(r"((?:@[\w.-]+/)?[a-z0-9][\w.-]*)(?:@([\w.^~*+-]+))?", re.ASCII)
+NPM_SPEC = re.compile(r"((?:@[\w.-]+/)?[a-z0-9][\w.-]*)(?:@([\w.^~*+<>=, |\-]+))?", re.ASCII)
 VALUE_FLAGS = frozenset("-i --index-url --extra-index-url -r --requirement -c --constraint "
                         "--registry --prefix --cache-dir --python -f --find-links -e --editable".split())
 DISPLAY_FLAGS = frozenset("-q -v --quiet --verbose --no-cache-dir --upgrade -U -y --yes "
@@ -31,6 +31,7 @@ class Parsed:
     kind: str = "unknown"
     items: list = field(default_factory=list)
     errors: list = field(default_factory=list)
+    uncertain: set = field(default_factory=set)
 
 
 def spec(out, token, eco):
@@ -42,6 +43,7 @@ def spec(out, token, eco):
 
 
 def command(out, cmd, args):
+    start, errors = len(out.items), len(out.errors)
     runner = cmd in ("uvx", "npx", "bunx")
     eco = "npm" if cmd.split()[0] in ("npm", "npx", "bunx", "yarn", "pnpm") else "pypi"
     skip = False
@@ -58,6 +60,8 @@ def command(out, cmd, args):
             spec(out, token, eco)
             if runner:
                 break
+    if len(out.errors) != errors:
+        out.uncertain.update((eco, item.name) for item in out.items[start:])
 
 
 def parse(text):
@@ -107,6 +111,10 @@ def parse(text):
         line = line.strip()
         if not line or line.startswith(("#", "//", "\x60\x60\x60")):
             continue
+        if re.match(r"^(?:[\w.-]+\s*@\s*)?(?:git\+|git://|git@|https?://)", line):
+            kinds.add("manifest")
+            out.errors.append("Direct URL dependency was not verified")
+            continue
         match = COMMAND.search(line)
         if match and not line.startswith(("import ", "from ", "'", '"', "print(")):
             kinds.add("command")
@@ -131,9 +139,13 @@ def parse(text):
                 names = [n.strip().split()[0] for n in line[7:].split("#")[0].split(",") if n.strip()]
             out.items.extend(Candidate(n, "pypi", imported=True) for n in names)
         else:
-            dep = line.split("#")[0].split(";")[0].strip()
+            dep, marker, _ = line.split("#")[0].partition(";")
+            dep = re.sub(r"\s*(==|!=|~=|<=|>=|<|>|,)\s*", r"\1", dep.strip())
             if PY_SPEC.fullmatch(dep):
                 kinds.add("manifest")
-                spec(out, dep, "pypi")
+                if marker:
+                    out.errors.append("Conditional requirement was not evaluated")
+                else:
+                    spec(out, dep, "pypi")
     out.kind = kinds.pop() if len(kinds) == 1 else ("mixed" if kinds else "unknown")
     return out

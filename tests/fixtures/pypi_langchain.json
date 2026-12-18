@@ -5,7 +5,6 @@
     "info": {
       "name": "langchain",
       "version": "1.7.0",
-      "yanked": false,
       "project_urls": {
         "Changelog": "https://github.com/langchain-ai/langchain/releases?q=tag%3A%22langchain%3D%3D1%22",
         "Documentation": "https://reference.langchain.com/python/langchain/langchain/",
@@ -16,7 +15,6 @@
         "Slack": "https://www.langchain.com/join-community",
         "Twitter": "https://x.com/langchain_oss"
       },
-      "home_page": null,
       "classifiers": [
         "Development Status :: 5 - Production/Stable",
         "Intended Audience :: Developers",
@@ -28,12 +26,41 @@
         "Programming Language :: Python :: 3.14",
         "Topic :: Scientific/Engineering :: Artificial Intelligence",
         "Topic :: Software Development :: Libraries :: Python Modules"
-      ]
+      ],
+      "yanked": false,
+      "home_page": null
     },
     "releases": {
       "0.0.1": [
         {
-          "upload_time": "2022-10-25T04:10:02"
+          "upload_time": "2022-10-25T04:10:02",
+          "packagetype": "bdist_wheel",
+          "requires_python": null,
+          "filename": "langchain-0.0.1-py3-none-any.whl",
+          "yanked": false
+        },
+        {
+          "upload_time": "2022-10-25T04:10:04",
+          "packagetype": "sdist",
+          "requires_python": null,
+          "filename": "langchain-0.0.1.tar.gz",
+          "yanked": false
+        }
+      ],
+      "1.7.0": [
+        {
+          "upload_time": "2026-12-15T00:01:11",
+          "packagetype": "bdist_wheel",
+          "requires_python": "<4.0.0,>=3.11.0",
+          "filename": "langchain-1.7.0-py3-none-any.whl",
+          "yanked": false
+        },
+        {
+          "upload_time": "2026-12-15T00:01:13",
+          "packagetype": "sdist",
+          "requires_python": "<4.0.0,>=3.11.0",
+          "filename": "langchain-1.7.0.tar.gz",
+          "yanked": false
         }
       ]
     }

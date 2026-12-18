@@ -45,6 +45,7 @@ def resolve(parsed):
         if key in packages:
             if packages[key]["version"] != item.version and item.version:
                 parsed.errors.append("Conflicting version constraints for " + key[1])
+                parsed.uncertain.add(key)
             continue
         if len(packages) >= 25:
             truncated = True

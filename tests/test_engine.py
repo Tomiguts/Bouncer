@@ -15,22 +15,49 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
 def recorded(monkeypatch):
+    osv = json.loads((ROOT / "tests/fixtures/osv_requests.json").read_text())
+    calls = []
+
+    def response(body, status=200):
+        reply = requests.Response()
+        reply.status_code = status
+        reply._content = json.dumps(body).encode()
+        return reply
+
+    def post(url, json, timeout):
+        assert url == "https://api.osv.dev/v1/querybatch" and 0 < timeout <= 3
+        queries = json["queries"]
+        calls.append(queries)
+        rows = []
+        for query in queries:
+            assert query["version"]
+            if query in osv["queries"]:
+                rows.append(osv["results"][osv["queries"].index(query)])
+            else:
+                rows.append({})
+        return response({"results": rows})
+
     def get(url, timeout, **kwargs):
         assert 0 < timeout <= 3
+        if "api.osv.dev" in url:
+            return response(osv["details"][url.rsplit("/", 1)[1]])
         if "api.npmjs.org" in url:
             key = "npm_downloads"
         elif "registry.npmjs.org" in url:
-            key = "npm_express"
+            key = "npm_esbuild" if url.endswith("/esbuild") else "npm_express"
         elif any(n in url for n in ("reqeusts", "fake-ai-helper-999")):
             key = "pypi_missing"
+        elif "/requests/" in url:
+            key = "pypi_requests"
+        elif "/docopt/" in url:
+            key = "pypi_docopt"
         else:
             key = "pypi_langchain"
         obj = json.loads((ROOT / f"tests/fixtures/{key}.json").read_text(encoding="utf-8"))
-        response = requests.Response()
-        response.status_code = obj["status"]
-        response._content = json.dumps(obj["body"]).encode()
-        return response
+        return response(obj["body"], obj["status"])
     monkeypatch.setattr(requests, "get", get)
+    monkeypatch.setattr(requests, "post", post)
+    return calls
 
 
 def validate(value, schema):
@@ -126,3 +153,110 @@ def test_partial_command(recorded):
     assert not check("pip install requests && other-program")["safe_command"]
     assert not check("pip install requests==2")["safe_command"]
     assert not check('[tool.poetry.dependencies]\nrequests="$(echo bad)"')["safe_command"]
+
+def test_public_packages_query_only_installable_versions(recorded):
+    result = check("pip install requests langchain && npm install express esbuild")
+    assert len(recorded) == 1
+    assert all(f["verdict"] != "BLOCK" for f in result["findings"])
+    assert len(recorded[0]) == 4
+    assert all(q.get("version") for q in recorded[0])
+    assert recorded[0][0]["version"] == "2.34.2"
+    assert "OSV (2.34.2)" in result["findings"][0]["checked"]
+    assert not result["errors"]
+    scripts = result["findings"][-1]["reasons"]
+    assert [r["code"] for r in scripts] == ["INSTALL_SCRIPTS"]
+
+
+@pytest.mark.parametrize("text", ["requests == 2.31.0  # from requirements.txt",
+                                  "requests>=2.30, <2.32", "pip install requests==2.31.0"])
+def test_historical_advisories_are_version_specific(recorded, text):
+    item = check(text)["findings"][0]
+    assert recorded == [[{"package": {"name": "requests", "ecosystem": "PyPI"}, "version": "2.31.0"}]]
+    reasons = [r for r in item["reasons"] if r["code"].startswith("VULN_")]
+    assert reasons and all("2.31.0" in r["detail"] for r in reasons)
+    assert len(reasons) == 3  # OSV returned six IDs, including three aliases.
+
+
+def test_source_build_hooks_are_unknown(recorded):
+    item = check("pip install docopt")["findings"][0]
+    assert item["verdict"] == "REVIEW"
+    assert any("install hooks" in err for err in item["errors"])
+    assert not any(r["code"] == "INSTALL_SCRIPTS" for r in item["reasons"])
+
+
+@pytest.mark.parametrize("text", ["git+https://example.test/project.git@main",
+                                  "demo @ git+ssh://git@example.test/demo", "pip install git+https://example.test/x"])
+def test_git_urls_do_not_become_registry_names(recorded, text):
+    result = check(text)
+    assert result["overall"] == "REVIEW" and result["errors"]
+    assert not recorded and not result["phantoms"] and not result["safe_command"]
+
+
+def test_unavailable_version_and_missing_name(recorded):
+    result = check("pip install requests==99.99.99 fake-ai-helper-999")
+    assert [f["verdict"] for f in result["findings"]] == ["REVIEW", "BLOCK"]
+    assert result["phantoms"] == ["fake-ai-helper-999"]
+    assert not recorded
+
+
+def test_typos_in_both_ecosystems_verify_substitutions(recorded):
+    result = check("pip install reqeusts && npm install expresss")
+    assert [f["suggestion"] for f in result["findings"]] == ["requests", "express"]
+    assert all(f["verdict"] == "BLOCK" for f in result["findings"])
+    assert len(recorded) == 1
+
+
+@pytest.mark.parametrize("payload", [None, {"results": []}, {"results": [None]},
+                                     {"results": [{"next_page_token": "next"}]}])
+def test_partial_osv_cannot_allow(recorded, monkeypatch, payload):
+    def post(*args, **kwargs):
+        if payload is None:
+            raise requests.Timeout()
+        reply = requests.Response()
+        reply.status_code = 200
+        reply._content = json.dumps(payload).encode()
+        return reply
+    monkeypatch.setattr(requests, "post", post)
+    result = check("pip install requests")
+    assert result["overall"] == "REVIEW" and result["errors"]
+    assert not result["safe_command"]
+
+
+def test_npm_script_and_osv_follow_the_selected_release(monkeypatch, recorded):
+    original = requests.get
+
+    def get(url, **kwargs):
+        if url == "https://registry.npmjs.org/esbuild":
+            reply = original(url, **kwargs)
+            body = reply.json()
+            body["versions"]["0.1.0"] = {"name": "esbuild", "repository": "https://example.test/source"}
+            reply._content = json.dumps(body).encode()
+            return reply
+        return original(url, **kwargs)
+
+    monkeypatch.setattr(requests, "get", get)
+    item = check("npm i esbuild@~0.1.0")["findings"][0]
+    assert recorded[0][0]["version"] == "0.1.0"
+    assert item["verdict"] == "ALLOW"
+    assert "INSTALL_SCRIPTS" not in [r["code"] for r in item["reasons"]]
+
+
+def test_malicious_advisory_on_pinned_version(recorded, monkeypatch):
+    def post(url, json, timeout):
+        assert json["queries"][0]["version"] == "2.31.0"
+        response = requests.Response()
+        response.status_code = 200
+        response._content = b'{"results":[{"vulns":[{"id":"MAL-test"}]}]}'
+        return response
+    monkeypatch.setattr(requests, "post", post)
+    result = check("requests==2.31.0")
+    assert result["overall"] == "BLOCK" and not result["safe_command"]
+    assert result["findings"][0]["reasons"][0]["code"] == "MALICIOUS"
+
+
+@pytest.mark.parametrize("text", ["pip install --pre requests", "requests==2.31.0\nrequests==2.34.2"])
+def test_ambiguous_selection_skips_advisories(recorded, text):
+    result = check(text)
+    assert not recorded
+    assert result["overall"] == "REVIEW"
+    assert not result["safe_command"]

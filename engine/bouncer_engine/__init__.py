@@ -3,9 +3,11 @@ import time
 from concurrent.futures import ThreadPoolExecutor, wait
 
 from .parsers import parse
-from .registries import check_npm, check_pypi
+from . import osv
+from .registries.npm import release_info as npm_release
+from .registries.pypi import release_info as pypi_release
 from .registries.common import empty
-from .resolve import resolve
+from .resolve import normalize, resolve
 from .scoring import finding, safe_command
 from .typosquat import typosquat_of
 
@@ -14,25 +16,27 @@ def lookups(keys, deadline):
     pool = ThreadPoolExecutor(max_workers=25)
     pending = {}
     try:
-        for eco, name in keys:
+        for key in keys:
+            eco, name, rule = key
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 break
-            client = check_pypi if eco == "pypi" else check_npm
-            pending[(eco, name)] = pool.submit(client, name, min(3, remaining))
+            client = pypi_release if eco == "pypi" else npm_release
+            pending[key] = pool.submit(client, name, rule, min(3, remaining))
         if pending:
             wait(pending.values(), timeout=max(0, deadline - time.monotonic()))
         results = {}
-        for eco, name in keys:
+        for key in keys:
+            eco, name, _ = key
             info = empty(name, eco)
             info["error"] = "Registry verification exceeded the time budget"
-            task = pending.get((eco, name))
+            task = pending.get(key)
             if task and task.done():
                 try:
                     info = task.result()
                 except Exception as exc:
                     info["error"] = f"Registry verification failed ({type(exc).__name__})"
-            results[(eco, name)] = info
+            results[key] = info
         return results
     finally:
         pool.shutdown(wait=False, cancel_futures=True)
@@ -51,21 +55,31 @@ def check(text: str, budget_s: float = 10.0) -> dict:
         packages, result["truncated"] = resolve(parsed)
         result.update(input_kind=parsed.kind, errors=parsed.errors)
         matches = {}
-        keys = {(p["ecosystem"], p["name"]): None for p in packages}
+        keys = {(p["ecosystem"], p["name"], p["version"]): None for p in packages}
         for p in packages:
-            key = p["ecosystem"], p["name"]
+            key = p["ecosystem"], p["name"], p["version"]
             matches[key] = typosquat_of(p["name"], p["ecosystem"])
             if matches[key] and len(keys) < 25:
-                keys[(key[0], matches[key]["target"])] = None
+                keys[(key[0], matches[key]["target"], None)] = None
         metadata = lookups(keys, started + budget_s)
+        uncertain = {(eco, normalize(name, eco)) for eco, name in parsed.uncertain}
+        for key in metadata:
+            if key[:2] in uncertain:
+                info = empty(key[1], key[0])
+                info["error"] = "Package source or release selection is ambiguous"
+                metadata[key] = info
+        advisories = osv.scan(metadata, started + budget_s)
         for p in packages:
-            key = p["ecosystem"], p["name"]
+            key = p["ecosystem"], p["name"], p["version"]
             match = matches[key]
-            item = finding(p, metadata[key], match)
-            if match and (key[0], match["target"]) in metadata:
+            item = finding(p, metadata[key], match, advisories.get(key))
+            if match and (key[0], match["target"], None) in metadata:
                 target = match["target"]
                 replacement = dict(p, name=target, version=None)
-                if finding(replacement, metadata[(key[0], target)], None)["verdict"] == "ALLOW":
+                target_key = (key[0], target, None)
+                candidate = finding(replacement, metadata[target_key], None, advisories.get(target_key))
+                if candidate["verdict"] == "ALLOW" and not any(
+                        r["code"].startswith("VULN_") for r in candidate["reasons"]):
                     item["suggestion"] = target
             if metadata[key]["exists"] is False:
                 result["phantoms"].append(key[1])
@@ -77,7 +91,9 @@ def check(text: str, budget_s: float = 10.0) -> dict:
             if (parsed.errors or result["truncated"]) and result["overall"] == "ALLOW":
                 result["overall"] = "REVIEW"
             if not parsed.errors and not result["truncated"]:
-                result["safe_command"] = safe_command(result["findings"])
+                result["safe_command"] = safe_command(result["findings"], metadata)
+        elif parsed.errors:
+            result["overall"] = "REVIEW"
     except Exception as exc:
         result.update(overall="REVIEW", safe_command=None)
         result["errors"].append(f"Input could not be checked ({type(exc).__name__})")
