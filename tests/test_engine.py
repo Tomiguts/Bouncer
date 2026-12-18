@@ -260,3 +260,26 @@ def test_ambiguous_selection_skips_advisories(recorded, text):
     assert not recorded
     assert result["overall"] == "REVIEW"
     assert not result["safe_command"]
+
+
+@pytest.mark.parametrize("text,name,version", [
+    ('@bouncer pip install "requests>=\u2026"', "requests", ">=\u2026"),
+    ('pip install "requests=="', "requests", "=="),
+    ("requests[security] >= \u2026", "requests", ">=\u2026"),
+    ('npm install "@org/server@\u2026"', "@org/server", "\u2026"),
+    ('npm install lodash@', "lodash", ""),
+])
+def test_invalid_version_keeps_package(text, name, version):
+    result = check(text)
+    item, = result["findings"]
+    assert result["overall"] == item["verdict"] == "REVIEW"
+    assert (item["name"], item["version"]) == (name, version)
+    assert [r["code"] for r in item["reasons"]] == ["UNVERIFIED"]
+    assert "version" in item["errors"][0]
+    assert result["safe_command"] is None
+
+
+def test_invalid_version_is_local_to_package(recorded):
+    result = check('pip install "requests>=\u2026" langchain')
+    assert [item["verdict"] for item in result["findings"]] == ["REVIEW", "ALLOW"]
+    assert [q["package"]["name"] for q in recorded[0]] == ["langchain"]

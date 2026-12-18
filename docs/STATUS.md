@@ -44,3 +44,8 @@ Each agent appends at the end of every session:
 
 **Blockers / Bloqueos**
 - None for the handoff. Incomplete OSV data or a timeout can leave the fix unset; this occurred during live retries.
+
+## Agent B | Invalid version constraints
+- Done: Invalid version syntax retains the package name and supplied constraint in a REVIEW finding with UNVERIFIED. The quoted ASI:One ellipsis regression passes. All 82 tests passed offline.
+- Next: Agent A can rebundle the engine.
+- Blockers: None.

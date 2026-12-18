@@ -32,14 +32,28 @@ class Parsed:
     items: list = field(default_factory=list)
     errors: list = field(default_factory=list)
     uncertain: set = field(default_factory=set)
+    invalid_versions: set = field(default_factory=set)
+
+
+def version_parts(token, eco):
+    if eco == "pypi":
+        return re.fullmatch(r"([\w.-]+(?:\[[\w,.-]+\])?)\s*([<>=!~].*)", token, re.ASCII)
+    return re.fullmatch(r"((?:@[\w.-]+/)?[\w.-]+)@(.*)", token, re.ASCII)
 
 
 def spec(out, token, eco):
-    match = (PY_SPEC if eco == "pypi" else NPM_SPEC).fullmatch(token)
+    pattern = PY_SPEC if eco == "pypi" else NPM_SPEC
+    match = pattern.fullmatch(token)
     if match:
         out.items.append(Candidate(match[1], eco, match[2]))
     else:
-        out.errors.append("Unsupported package specification")
+        parts = version_parts(token, eco)
+        base = pattern.fullmatch(parts[1]) if parts else None
+        if base:
+            out.items.append(Candidate(base[1], eco, parts[2]))
+            out.invalid_versions.add((eco, base[1]))
+        else:
+            out.errors.append("Unsupported package specification")
 
 
 def command(out, cmd, args):
@@ -141,7 +155,7 @@ def parse(text):
         else:
             dep, marker, _ = line.split("#")[0].partition(";")
             dep = re.sub(r"\s*(==|!=|~=|<=|>=|<|>|,)\s*", r"\1", dep.strip())
-            if PY_SPEC.fullmatch(dep):
+            if PY_SPEC.fullmatch(dep) or version_parts(dep, "pypi"):
                 kinds.add("manifest")
                 if marker:
                     out.errors.append("Conditional requirement was not evaluated")
