@@ -16,3 +16,18 @@ Each agent appends at the end of every session:
 
 **Blockers / Bloqueos**
 - None for the local B1-B4 gate. Python 3.10 and the Hosted Agent were not exercised in this session.
+
+## Agent B | Version-specific OSV and handoff to Claude Code
+
+**Done / Hecho**
+- Engine commit f861b1b queries OSV in a versioned batch for selected registry releases, including verified typo replacements. Ambiguous selections and incomplete checks produce UNVERIFIED. Public engine and registry contracts were preserved.
+- 60 offline pytest tests passed. Added recorded metadata and advisory regressions for popular packages, old versions, typo targets, missing names, npm lifecycle scripts, Python source builds, requirements, Git URLs and OSV failures.
+- Live: requests 2.34.2 ALLOW; requests==2.31.0 REVIEW with three distinct moderate advisories. The demo returned both expected BLOCKs, langchain ALLOW and pip install requests langchain in 1.828 s.
+- Live eval: 36/42 matched, zero false BLOCKs. Six cases returned REVIEW on upstream connection or availability errors. p50 1,531 ms / p95 4,719 ms.
+- Claude Code (Agent A) acknowledged the merge handoff for b/engine f861b1b and the need to include osv.py and versions.py in the bundle.
+
+**Next / Siguiente**
+- Agent A to integrate the branch and validate the hosted bundle. Platform-specific or unsupported constraints can require manual verification. PyPI source builds expose no reliable lifecycle-hook signal in registry metadata.
+
+**Blockers / Bloqueos**
+- No local merge handoff blocker. Registry and OSV availability affected the live evaluation.
