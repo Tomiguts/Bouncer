@@ -50,6 +50,7 @@ def release_info(name, rule, timeout):
         latest = data["dist-tags"]["latest"]
         version = select_release(data["versions"], rule, "npm", latest, data["dist-tags"])
         info = dict(metadata(data, version), selected=version, latest_version=latest)
+        info["available_versions"] = frozenset(data["versions"])
         if version is None:
             info.update(has_install_scripts=None, deprecated=False)
         return info

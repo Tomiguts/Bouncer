@@ -31,3 +31,16 @@ Each agent appends at the end of every session:
 
 **Blockers / Bloqueos**
 - No local merge handoff blocker. Registry and OSV availability affected the live evaluation.
+
+## 2026-12-18 | Agent B | OSV fixed versions
+
+**Done / Hecho**
+- Findings now carry the first later OSV fix boundary present in registry metadata that clears all advisories of the selected version. Complex ranges are checked with a version-specific OSV batch. The public contract is unchanged.
+- The safe command includes the corrected requirement for vulnerability-only findings. Live checks produced pip install "requests>=2.33.0" for requests==2.19.0 and npm install minimist@1.2.6 for minimist@1.2.5.
+- 76 offline pytest tests passed. The existing bundler produced 12 modules in a temporary directory; the live requests check ran against that bundle in 8.688 s.
+
+**Next / Siguiente**
+- Agent A can rebundle from this engine commit for the hosted agent.
+
+**Blockers / Bloqueos**
+- None for the handoff. Incomplete OSV data or a timeout can leave the fix unset; this occurred during live retries.

@@ -30,6 +30,7 @@ def release_info(name, rule, timeout):
             if eligible:
                 releases[version] = eligible
         version = select_release(releases, rule, "pypi", info["latest_version"])
+        info["available_versions"] = frozenset(releases)
         info["selected"] = version
         if version:
             files = usable_artifacts(releases[version])

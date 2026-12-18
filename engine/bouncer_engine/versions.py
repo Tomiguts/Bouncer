@@ -5,6 +5,38 @@ import sysconfig
 from itertools import zip_longest
 
 
+def release_order(value, eco):
+    """Order registry versions for OSV fixes; reject non-version tokens."""
+    if not isinstance(value, str) or len(value) > 200:
+        return None
+    if eco == "npm":
+        m = re.fullmatch(r"(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)"
+                         r"(?:-([\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*))?"
+                         r"(?:\+[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?", value, re.ASCII)
+        if not m:
+            return None
+        pre = []
+        for token in m[4].split(".") if m[4] else ():
+            if token.isdigit() and len(token) > 1 and token.startswith("0"):
+                return None
+            pre.append((0, int(token)) if token.isdigit() else (1, token))
+        return int(m[1]), int(m[2]), int(m[3]), not pre, tuple(pre)
+    m = re.fullmatch(r"(?:(\d+)!)?(\d+(?:\.\d+)*)(?:(a|b|rc)(\d+))?"
+                     r"(?:\.post(\d+))?(?:\.dev(\d+))?(?:\+([a-z0-9]+(?:\.[a-z0-9]+)*))?",
+                     value.lower(), re.ASCII)
+    if not m:
+        return None
+    release = list(map(int, m[2].split(".")))
+    while release and release[-1] == 0:
+        release.pop()
+    stage = {"a": 0, "b": 1, "rc": 2}.get(m[3], 3)
+    if m[6] and not (m[3] or m[5]):
+        stage = -1
+    local = tuple((1, int(t)) if t.isdigit() else (0, t) for t in m[7].split(".")) if m[7] else ()
+    return (int(m[1] or 0), tuple(release), stage, int(m[4] or 0),
+            int(m[5] or -1), m[6] is None, int(m[6] or 0), local)
+
+
 def numeric(value):
     if isinstance(value, str) and re.fullmatch(r"[0-9]+(?:\.[0-9]+){0,7}", value):
         return tuple(int(part) for part in value.split("."))

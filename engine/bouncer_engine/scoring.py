@@ -54,18 +54,25 @@ def finding(package, info, typo, advisory=None):
     score = min(100, sum(r["points"] for r in reasons))
     verdict = "BLOCK" if score >= 60 else "REVIEW" if score >= 25 else "ALLOW"
     return dict(**package, score=score, verdict=verdict, reasons=reasons, errors=errors,
-                suggestion=None, fixed_version=None, checked=checked)
+                suggestion=None, fixed_version=advisory.get("fixed_version") if advisory else None,
+                checked=checked)
 
 
 def safe_command(findings, metadata):
     groups = {}
     for item in findings:
+        fixed = item["fixed_version"]
+        eco = item["ecosystem"]
+        if fixed and all(r["code"].startswith("VULN_") for r in item["reasons"]):
+            name = item["name"]
+            token = f'"{name}>={fixed}"' if eco == "pypi" else f"{name}@{fixed}"
+            groups.setdefault(eco, {})[token] = None
+            continue
         name = item["suggestion"] if item["verdict"] == "BLOCK" else item["name"]
         if not name or item["verdict"] == "REVIEW":
             continue
         if any(r["code"].startswith("VULN_") for r in item["reasons"]):
             continue
-        eco = item["ecosystem"]
         version = item["version"] if name == item["name"] else None
         if version:
             selected = metadata[(eco, name, version)]["selected"]
