@@ -1,0 +1,30 @@
+{
+  "source": "https://registry.npmjs.org/express",
+  "status": 200,
+  "body": {
+    "dist-tags": {
+      "latest": "5.3.0"
+    },
+    "time": {
+      "created": "2010-12-29T19:38:25.450Z"
+    },
+    "versions": {
+      "5.3.0": {
+        "name": "express",
+        "scripts": {
+          "lint": "eslint .",
+          "test": "mocha --require test/support/env --reporter spec --check-leaks test/ test/acceptance/",
+          "test-ci": "nyc --exclude examples --exclude test --exclude benchmarks --reporter=lcovonly --reporter=text npm test",
+          "lint:fix": "eslint . --fix",
+          "test-cov": "nyc --exclude examples --exclude test --exclude benchmarks --reporter=html --reporter=text npm test",
+          "test-tap": "mocha --require test/support/env --reporter tap --check-leaks test/ test/acceptance/"
+        },
+        "repository": {
+          "url": "git+https://github.com/expressjs/express.git",
+          "type": "git"
+        },
+        "homepage": "https://expressjs.com/"
+      }
+    }
+  }
+}

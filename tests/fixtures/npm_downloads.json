@@ -1,0 +1,10 @@
+{
+  "source": "https://api.npmjs.org/downloads/point/last-week/express",
+  "status": 200,
+  "body": {
+    "downloads": 228528396,
+    "start": "2026-12-10",
+    "end": "2026-12-16",
+    "package": "express"
+  }
+}

@@ -14,6 +14,8 @@ PY_SPEC = re.compile(r"([a-zA-Z0-9](?:[\w.-]*[a-zA-Z0-9])?)(?:\[[\w,.-]+\])?"
 NPM_SPEC = re.compile(r"((?:@[\w.-]+/)?[a-z0-9][\w.-]*)(?:@([\w.^~*+-]+))?", re.ASCII)
 VALUE_FLAGS = frozenset("-i --index-url --extra-index-url -r --requirement -c --constraint "
                         "--registry --prefix --cache-dir --python -f --find-links -e --editable".split())
+DISPLAY_FLAGS = frozenset("-q -v --quiet --verbose --no-cache-dir --upgrade -U -y --yes "
+                          "--save --save-dev -D --user".split())
 
 
 @dataclass(frozen=True)
@@ -50,7 +52,8 @@ def command(out, cmd, args):
             skip = True
             out.errors.append("External install option was not evaluated")
         elif token.startswith("-"):
-            continue
+            if token not in DISPLAY_FLAGS:
+                out.errors.append("Unsupported install option")
         else:
             spec(out, token, eco)
             if runner:
@@ -94,7 +97,10 @@ def parse(text):
         for name, constraint in doc.get("tool", {}).get("poetry", {}).get("dependencies", {}).items():
             if name != "python":
                 v = constraint if isinstance(constraint, str) else constraint.get("version", "*")
-                out.items.append(Candidate(name, "pypi", None if v == "*" else v))
+                if isinstance(v, str) and re.fullmatch(r"[\w.^~*+,<>=!-]+", v, re.ASCII):
+                    out.items.append(Candidate(name, "pypi", None if v == "*" else v))
+                else:
+                    out.errors.append("Unsupported Poetry version constraint")
         return out
     kinds = set()
     for line in text.splitlines():
@@ -104,8 +110,14 @@ def parse(text):
         match = COMMAND.search(line)
         if match and not line.startswith(("import ", "from ", "'", '"', "print(")):
             kinds.add("command")
-            args = re.split(r"&&|\|\||[;|]", line[match.end():], maxsplit=1)[0]
-            command(out, match[0], shlex.split(args, comments=True))
+            segments = re.split(r"&&|\|\||[;|]", line[match.start():])
+            for segment in segments:
+                segment = segment.strip()
+                cmd = COMMAND.match(segment)
+                if cmd:
+                    command(out, cmd[0], shlex.split(segment[cmd.end():], comments=True))
+                else:
+                    out.errors.append("Additional shell segment was not checked")
             continue
         js = re.findall(r"""(?:\bfrom\s+|\brequire\s*\(\s*|\bimport\s*(?:\(\s*)?)['"]([^'"]+)['"]""", line)
         if js:
