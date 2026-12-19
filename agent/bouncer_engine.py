@@ -2,6 +2,9 @@
 import math
 import time
 from concurrent.futures import ThreadPoolExecutor, wait
+from copy import deepcopy
+from hashlib import sha256
+from threading import Lock
 
 from be_parsers import parse
 import be_osv as osv
@@ -44,34 +47,64 @@ def lookups(keys, deadline):
 
 
 def check(text: str, budget_s: float = 10.0) -> dict:
+    return _check(text, budget_s, 25)
+
+
+def _input_fits(text):
+    if not isinstance(text, str) or len(text) > 2 * 1024 * 1024:
+        return False
+    size = len(text.encode("utf-8", errors="replace"))
+    if size <= 20480:
+        return True
+    if size > 2 * 1024 * 1024:
+        return False
+    # Large lockfiles have a separate bounded path; never run prose regexes on them.
+    prefix = text.lstrip().removeprefix("@bouncer ").lstrip()[:1024]
+    return (prefix.startswith("{") and '"lockfileVersion"' in prefix) or "[[package]]" in prefix
+
+
+def _check(text, budget_s, limit):
     started = time.monotonic()
-    result = dict(overall="EMPTY", findings=[], input_kind="unknown", errors=[], phantoms=[],
+    result = dict(overall="EMPTY", findings=[], input_kind="unknown", errors=[], phantoms=[], total_latency_ms=0,
                   safe_command=None, truncated=False, model=None, llm_latency_ms=None)
     try:
-        if not isinstance(text, str) or len(text) > 20480 or len(text.encode()) > 20480:
-            raise ValueError("Expected up to 20 KiB of UTF-8 text")
+        if not _input_fits(text):
+            result.update(overall="REVIEW", errors=["Paste a smaller package list (up to 20 KiB)"])
+            return result
         if not math.isfinite(budget_s):
             raise ValueError("Expected a finite time budget")
         parsed = parse(text)
-        packages, result["truncated"] = resolve(parsed)
+        limit = 50 if parsed.lockfile else limit
+        packages, result["truncated"] = resolve(parsed, limit)
+        if result["truncated"]:
+            parsed.errors.append(f"Checked first {limit} packages. Paste the rest separately.")
         result.update(input_kind=parsed.kind)
         matches = {}
         keys = {(p["ecosystem"], p["name"], p["version"]): None for p in packages}
         for p in packages:
             key = p["ecosystem"], p["name"], p["version"]
             matches[key] = None if key[:2] in parsed.external else typosquat_of(p["name"], p["ecosystem"])
+            if key[:2] in parsed.lookalikes:
+                matches[key] = dict(target=parsed.lookalikes[key[:2]], method="homoglyph", distance=1)
             if matches[key] and len(keys) < 25:
                 keys[(key[0], matches[key]["target"], None)] = None
         invalid = {(eco, normalize(name, eco)) for eco, name in parsed.invalid_versions}
-        metadata = lookups([key for key in keys if key[:2] not in invalid | parsed.external], started + budget_s)
         uncertain = {(eco, normalize(name, eco)) for eco, name in parsed.uncertain}
-        for key in metadata:
-            if key[:2] in uncertain:
-                info = empty(key[1], key[0])
-                info["error"] = "Package source or release selection is ambiguous"
-                metadata[key] = info
+        skip = invalid | parsed.external | uncertain | parsed.lookalikes.keys()
+        pending = [key for key in keys if key[:2] not in skip]
+        metadata = {}
+        for offset in range(0, len(pending), 25):
+            metadata.update(lookups(pending[offset:offset + 25], started + budget_s))
         for key in keys:
-            if key[:2] in parsed.external:
+            if key[:2] in parsed.lookalikes:
+                metadata[key] = empty(key[1], key[0])
+            elif key[:2] in uncertain:
+                info = empty(key[1], key[0])
+                info["error"] = next((e for e in parsed.errors if e.startswith("Custom index")),
+                                     "Package source or release selection is ambiguous")
+                matches[key] = None
+                metadata[key] = info
+            elif key[:2] in parsed.external:
                 info = empty(key[1], key[0])
                 info["error"] = "Installs from an external source"
                 metadata[key] = info
@@ -91,15 +124,19 @@ def check(text: str, budget_s: float = 10.0) -> dict:
             for k in possible:
                 if k in metadata and metadata[k]["exists"] is None:
                     matches[k] = None
-        advisories = osv.scan(metadata, started + budget_s)
+        advisories = {}
+        for offset in range(0, len(pending), 25):
+            batch = {key: metadata[key] for key in pending[offset:offset + 25]}
+            advisories.update(osv.scan(batch, started + budget_s))
         verdicts = {}
-        incomplete = False
         for p in packages:
             key = p["ecosystem"], p["name"], p["version"]
             if key in excluded:
                 continue
             match = matches[key]
             item = finding(p, metadata[key], match, advisories.get(key))
+            if parsed.notes:
+                item["checked"].extend(parsed.notes)
             if match and (key[0], match["target"], None) in metadata:
                 target = match["target"]
                 replacement = dict(p, name=target, version=None)
@@ -112,7 +149,6 @@ def check(text: str, budget_s: float = 10.0) -> dict:
                 result["phantoms"].append(key[1])
             result["findings"].append(item)
             verdicts[key] = item["verdict"]
-            incomplete |= bool(item["errors"]) and key[:2] not in parsed.external
             result["errors"].extend(f"{key[1]}: {e}" for e in item["errors"])
         levels = ("EMPTY", "ALLOW", "REVIEW", "BLOCK")
         if packages:
@@ -122,13 +158,53 @@ def check(text: str, budget_s: float = 10.0) -> dict:
             result["overall"] = max(verdicts.values(), default="REVIEW", key=levels.index)
             if (parsed.errors or result["truncated"]) and result["overall"] == "ALLOW":
                 result["overall"] = "REVIEW"
-            if not (parsed.errors or incomplete or result["truncated"]):
-                result["safe_command"] = safe_command(result["findings"], metadata)
+            if not (parsed.errors or result["truncated"]):
+                result["safe_command"] = safe_command(result["findings"], metadata, parsed.extras)
         elif parsed.errors:
             result["overall"] = "REVIEW"
         result["errors"][:0] = parsed.errors
+        if parsed.blocked:
+            result.update(overall="BLOCK", safe_command=None)
+        if not packages and not parsed.errors:
+            message = "Paste an install command or a package list"
+            if parsed.notes:
+                message = ("Only standard library modules, nothing to install"
+                           if parsed.kind == "code" else parsed.notes[0])
+            result["errors"].append(message)
     except Exception as exc:
         result.update(overall="REVIEW", safe_command=None)
         result["errors"].append(f"Input could not be checked ({type(exc).__name__})")
     result["total_latency_ms"] = round((time.monotonic() - started) * 1000)
     return result
+
+
+class CheckSession:
+    """Caller-owned last result. Create one instance per sender."""
+
+    def __init__(self, clock=time.monotonic):
+        self._clock = clock
+        self._lock = Lock()
+        self._last = None
+        self._digest = None
+        self._expires = 0
+
+    def check(self, text, budget_s=10.0):
+        if not _input_fits(text):
+            return check(text, budget_s)
+        command = text.strip().removeprefix("@bouncer ").strip().casefold()
+        digest = sha256(text.encode("utf-8", errors="surrogatepass")).digest()
+        with self._lock:
+            active = self._last is not None and self._clock() < self._expires
+            followup = command in {"details", "why", "safe", "explain"}
+            if active and (followup or self._digest == digest):
+                result = deepcopy(self._last)
+                result["total_latency_ms"] = 0
+                return result
+            if followup:
+                return check("details", budget_s)
+            result = _check(text, budget_s, 50)
+            if result["findings"] or result["overall"] == "BLOCK":
+                self._digest = digest
+                self._expires = self._clock() + 600
+                self._last = deepcopy(result)
+            return result

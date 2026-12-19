@@ -239,3 +239,29 @@ Issues found: `help` answered "no packages found"; vulnerability REVIEW gives no
 **For Agent B (from the matrix policy)**
 - Row 5 / 32: `flask==2.3.2` (one moderate advisory) is ALLOW; policy says any advisory on the pinned version -> at least REVIEW.
 - Row 38: cap 25 -> 50 if you and the owner agree (contract text says 25).
+
+## 2026-12-18 | Agent B | Case matrix
+
+**Done / Hecho**
+- Engine and tests in 87e71020a16a925069cceda008df518e0ba738eb. Verified all 60 matrix IDs against pytest XML, both written and ASI-formatted inputs. All 235 offline tests passed. The local flattened bundle also passed the 120 matrix variants and static cycle inspection.
+- Live local registry and OSV checks returned REVIEW for flask==2.3.2 (>=3.1.3), requests==2.31.0 (>=2.33.0) and lodash@4.17.21 (4.18.0). The demo returned BLOCK/ALLOW/BLOCK with the expected safe command.
+- Withdrawn npm versions can disappear from registry metadata. Exact compromised pins retain GitHub evidence from https://github.com/advisories/GHSA-mh6f-8j2x-4483 and https://github.com/advisories/GHSA-pjwm-rvh2-c87w. Both row 29 pins returned BLOCK in a live local check.
+
+**Product decisions**
+- Keep English engine messages. Unknown markers, missing includes, malformed manifests, custom indexes and unsupported local installs require review or a request for content. Remote scripts piped into a shell are blocked. Low downloads and lifecycle scripts each require at least REVIEW. Preserve individual signal weights for evidence.
+- Regular stateless check() retains the 25-package command cap. Larger requests in CheckSession and recognized lockfiles use batches of 25 with a total cap of 50, an explicit truncation note and no partial safe command. Lockfiles have a 2 MiB input limit, other inputs 20 KiB.
+- One caller-owned CheckSession per sender provides last-result follow-ups and a ten-minute cache of the most recent verdict, including errors. A retry stays within the registry time budget. Rows 49, 53, 55, 57 and 58 exercise this interface. No global session state.
+
+**Next / Siguiente**
+- Agent A to rebundle, connect sender-specific caching or equivalent storage and re-test starred cases in ASI:One. The two offline formats verify input handling; hosted routing and response formatting need separate checks.
+
+**Blockers / Bloqueos**
+- No engine blocker. Hosted deployment and chat verification belong to Agent A.
+
+## 2026-12-18 22:15 · Agent A — engine 87e7102 live (rev 21), starred rows re-tested
+**Done**
+- Rebundled engine 87e7102 (60/60 matrix rows). No cycle. The agent calls `CheckSession().check()` (fresh per check) to get the 50-package limit. Its in-memory session is not used: Agentverse resets memory between messages, so the per-sender `details` session and the 10-minute cache stay in `ctx.storage` (rev 18 code).
+- Found live on rev 19: the storage cache survives redeploys, so rev 19 served rev 18 verdicts (flask==2.3.2 ALLOW). Fix: `bundle_agent.py` writes `BUNDLE_REF` (engine commit) into `be_data.py`; cache keys include it, so each new engine bundle starts with an empty cache (rev 20).
+- Emoji/punctuation-only messages route to the intro without calling the engine (the engine returns REVIEW "Unsupported package specification" for them).
+- The engine now puts "Did you mean X?" in the reason; render no longer appends it twice (rev 21).
+- **Rev 21 live**, self-test 462 ms. Live on rev 20/21 with `@bouncer ` prefix and collapsed newlines, starred rows: 1 requests flask ALLOW/ALLOW; 2 reqeusts BLOCK + requests; 12 git URL REVIEW, flask ALLOW; 21 left-pad express ALLOW/ALLOW; 22 expresss BLOCK, exprses BLOCK "npm security holding package. Did you mean express?"; 25 @angular/core @types/node ALLOW; 32 flask==2.3.2 REVIEW fixed 3.1.3, reqeusts BLOCK, safe `pip install "flask>=3.1.3" requests numpy==2.2.6`; 34 package.json with devDependencies: colourama BLOCK; 39 imports one line: request BLOCK, botocore ALLOW; 44 demo BLOCK/ALLOW/BLOCK; 45 lodash / Django / flask-django-reqeusts as expected. Also event-stream@3.3.6 BLOCK (compromised release), emoji -> intro, repeat -> cache (0.05 s). Engine 0.3-1.4 s.

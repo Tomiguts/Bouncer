@@ -102,7 +102,7 @@ def render_verdict(v: dict, cached: bool = False) -> str:
         # An ALLOW can still carry a low-score advisory; never hide why a fix is offered.
         if reason and (f["verdict"] != "ALLOW" or any((r.get("points") or 0) > 0 for r in f.get("reasons") or [])):
             line += f": {reason}"
-        if f.get("suggestion"):
+        if f.get("suggestion") and "did you mean" not in line.lower():
             line += f". Did you mean {f['suggestion']}?"
         if f.get("fixed_version"):
             line += f". Fixed in {f['fixed_version']}"
