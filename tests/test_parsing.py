@@ -51,3 +51,25 @@ def test_toml():
     items, _ = resolve(parse('[project]\ndependencies=["requests>=2"]\n'
                              '[tool.poetry.dependencies]\npython="^3.10"\nPillow="*"'))
     assert [p["name"] for p in items] == ["requests", "pillow"]
+
+
+@pytest.mark.parametrize("text,names", [
+    ("Can you check pip install numpy pandas and tell me if it's safe?", ["numpy", "pandas"]),
+    ("pip install flask please check it", ["flask"]),
+    ('pip install "requests>=2.0" por favor revisa', ["requests"]),
+    ("Is this safe to install? npm install left-pad express", ["left-pad", "express"]),
+    ("should I install lodash?", ["lodash"]),
+    ("check flask, django and reqeusts", ["flask", "django", "reqeusts"]),
+    ("I want to install requests", ["requests"]),
+    ("is flask safe?", ["flask"]),
+])
+def test_audit_package_names(text, names):
+    items = parse(text).items
+    assert [item.name for item in items] == names
+    if names == ["lodash"]:
+        assert items[0].ecosystem == "npm"
+
+
+@pytest.mark.parametrize("ending", ["? more", "! more", ". more", ", more", "; more", "\nmore"])
+def test_command_ends_at_punctuation(ending):
+    assert [p.name for p in parse("pip install flask" + ending).items] == ["flask"]

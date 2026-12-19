@@ -61,12 +61,18 @@ def check(text: str, budget_s: float = 10.0) -> dict:
             matches[key] = typosquat_of(p["name"], p["ecosystem"])
             if matches[key] and len(keys) < 25:
                 keys[(key[0], matches[key]["target"], None)] = None
-        metadata = lookups(keys, started + budget_s)
+        invalid = {(eco, normalize(name, eco)) for eco, name in parsed.invalid_versions}
+        metadata = lookups([key for key in keys if key[:2] not in invalid], started + budget_s)
         uncertain = {(eco, normalize(name, eco)) for eco, name in parsed.uncertain}
         for key in metadata:
             if key[:2] in uncertain:
                 info = empty(key[1], key[0])
                 info["error"] = "Package source or release selection is ambiguous"
+                metadata[key] = info
+        for key in keys:
+            if key[:2] in invalid:
+                info = empty(key[1], key[0])
+                info["error"] = "Invalid version constraint; requested version could not be verified"
                 metadata[key] = info
         advisories = osv.scan(metadata, started + budget_s)
         for p in packages:
