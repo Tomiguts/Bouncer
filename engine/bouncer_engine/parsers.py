@@ -3,6 +3,7 @@ import json
 import re
 import shlex
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
 from .resolve import NPM_SPEC, PY_SPEC, normalize
 from .typosquat import KNOWN
@@ -17,6 +18,9 @@ VALUE_FLAGS = frozenset("-i --index-url --extra-index-url -r --requirement -c --
 DISPLAY_FLAGS = frozenset("-q -v --quiet --verbose --no-cache-dir --upgrade -U -y --yes "
                           "--save --save-dev -D --user".split())
 STOPWORDS = frozenset("please check it and is safe thanks thank you por favor revisa y es seguro gracias".split())
+EXTERNAL_URL = re.compile(r"(?:git\+(?:https?|ssh|git)|git|https?)://\S+", re.I)
+INPUT_HEADER = re.compile(r"(?i)^(?:(?:review|check)\s+(?:(?:my|this)\s+)?)?"
+                          r"(?:requirements\.txt|package\.json)\s*:\s*")
 
 
 def command_args(text):
@@ -25,6 +29,9 @@ def command_args(text):
     except ValueError:
         words = [word.strip("\"'") for word in text.split("#", 1)[0].split()]
     for word in words:
+        if EXTERNAL_URL.fullmatch(word):
+            yield word
+            continue
         # Keep punctuation belonging to requirements (extras, bounds and epochs).
         boundary = re.search(r"\?|!(?!=|\d)|\.$|;|,(?![<>=!~]|[\w.,-]*\])", word)
         if boundary:
@@ -76,6 +83,7 @@ class Candidate:
     ecosystem: str
     version: str | None = None
     imported: bool = False
+    external: bool = False
 
 
 @dataclass
@@ -86,15 +94,28 @@ class Parsed:
     alternatives: list = field(default_factory=list)
     uncertain: set = field(default_factory=set)
     invalid_versions: set = field(default_factory=set)
+    external: set = field(default_factory=set)
 
 
 def version_parts(token, eco):
     if eco == "pypi":
-        return re.fullmatch(r"([\w.-]+(?:\[[\w,.-]+\])?)\s*([<>=!~].*)", token, re.ASCII)
+        return re.fullmatch(r"([\w.-]+(?:\[[\w,.-]+\])?)\s*((?:[<>=]|[!~]=).*)", token, re.ASCII)
     return re.fullmatch(r"((?:@[\w.-]+/)?[\w.-]+)@(.*)", token, re.ASCII)
 
 
 def spec(out, token, eco):
+    if EXTERNAL_URL.fullmatch(token):
+        try:
+            url = urlsplit(token)
+            if url.hostname:
+                label = f"{url.scheme}://{url.hostname}{url.path}"
+                out.items.append(Candidate(label, eco, external=True))
+                out.external.add((eco, label))
+                return
+        except ValueError:
+            pass
+        out.errors.append("Direct URL dependency was not verified")
+        return
     pattern = PY_SPEC if eco == "pypi" else NPM_SPEC
     match = pattern.fullmatch(token)
     if match:
@@ -136,6 +157,12 @@ def parse(text):
     if not isinstance(text, str) or not text.strip():
         return out
     text = text.strip()
+    header = INPUT_HEADER.match(text)
+    if header:
+        text = text[header.end():]
+    fenced = re.fullmatch(r"\x60\x60\x60[\w.-]*[ \t]*\r?\n(.*?)\r?\n\x60\x60\x60", text, re.S)
+    if fenced:
+        text = fenced[1].strip()
     if not COMMAND.search(text):
         question = plain_question(text)
         if question:
@@ -156,7 +183,14 @@ def parse(text):
             return out
         out.kind = "manifest"
         for key in ("dependencies", "devDependencies"):
-            for name, version in data.get(key, {}).items():
+            deps = data.get(key, {})
+            if not isinstance(deps, dict):
+                out.errors.append(f"Expected an object for {key}")
+                continue
+            for name, version in deps.items():
+                if not isinstance(version, str):
+                    out.errors.append(f"Expected a version string for {name}")
+                    continue
                 spec(out, name + "@" + version, "npm")
         return out
     if re.search(r"(?m)^\[(project|tool\.poetry(?:\.dependencies)?)\]", text):
@@ -182,10 +216,6 @@ def parse(text):
         line = line.strip()
         if not line or line.startswith(("#", "//", "\x60\x60\x60")):
             continue
-        if re.match(r"^(?:[\w.-]+\s*@\s*)?(?:git\+|git://|git@|https?://)", line):
-            kinds.add("manifest")
-            out.errors.append("Direct URL dependency was not verified")
-            continue
         match = COMMAND.search(line)
         if match and not line.startswith(("import ", "from ", "'", '"', "print(")):
             kinds.add("command")
@@ -210,13 +240,23 @@ def parse(text):
                 names = [n.strip().split()[0] for n in line[7:].split("#")[0].split(",") if n.strip()]
             out.items.extend(Candidate(n, "pypi", imported=True) for n in names)
         else:
+            line = re.sub(r"(?:^|(?<=\s))[\w.-]+\s*@\s*(?=(?:git\+)?(?:git|https?|ssh)://)",
+                          "", line, flags=re.I)
             dep, marker, _ = line.split("#")[0].partition(";")
             dep = re.sub(r"\s*(==|!=|~=|<=|>=|<|>|,)\s*", r"\1", dep.strip())
-            if "command" not in kinds and (PY_SPEC.fullmatch(dep) or version_parts(dep, "pypi")):
+            tokens = dep.split()
+            valid = all(EXTERNAL_URL.fullmatch(t) or PY_SPEC.fullmatch(t) or version_parts(t, "pypi")
+                        for t in tokens)
+            evidence = header or len(tokens) == 1 or any(
+                EXTERNAL_URL.fullmatch(t) or version_parts(t, "pypi") or normalize(t, "pypi") in KNOWN["pypi"]
+                for t in tokens
+            )
+            if "command" not in kinds and tokens and valid and evidence:
                 kinds.add("manifest")
                 if marker:
                     out.errors.append("Conditional requirement was not evaluated")
                 else:
-                    spec(out, dep, "pypi")
+                    for token in tokens:
+                        spec(out, token, "pypi")
     out.kind = kinds.pop() if len(kinds) == 1 else ("mixed" if kinds else "unknown")
     return out
