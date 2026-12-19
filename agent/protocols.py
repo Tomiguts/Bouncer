@@ -19,6 +19,7 @@ from render import (
     INTRO,
     detect_lang,
     render_details,
+    render_no_packages,
     render_phantoms,
     render_safe,
     render_timeout,
@@ -49,6 +50,10 @@ FILLER = frozenset(
     "por favor porfa dame muestrame mostrar ver el la los las comando".split()
 )
 MENTION = re.compile(r"@[\w.-]+|\bagent1q[0-9a-z]{20,}\b|^\s*bouncer\b[\s,:]*", re.I)
+# Text that talks about installing packages; used when the engine found none.
+INSTALL_HINT = re.compile(
+    r"\b(pip3?|pipx|npm|npx|yarn|pnpm|uv|uvx|poetry|conda|install|instalar|instala|"
+    r"requirements|package\.json|check|revisa|revisar|verifica|safe|seguro|segura|dependenc\w*|librer\w*|paquetes?|packages?|librar\w*)\b", re.I)
 ACCENTS = str.maketrans("áéíóúüñ¿¡", "aeiouun  ")
 
 
@@ -131,6 +136,8 @@ async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
                     answer = render_verdict(verdict)
                 elif verdict["overall"] in ("REVIEW", "BLOCK"):
                     answer = render_unparsed(verdict, lang)
+                elif INSTALL_HINT.search(MENTION.sub(" ", text)):
+                    answer = render_no_packages(lang)
                 else:
                     answer = INTRO[lang]
                 if verdict["findings"]:

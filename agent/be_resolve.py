@@ -6,7 +6,9 @@ import sys
 from pathlib import Path
 from types import MappingProxyType
 
-from be_parsers import NPM_SPEC, PY_SPEC
+PY_SPEC = re.compile(r"([a-zA-Z0-9](?:[\w.-]*[a-zA-Z0-9])?)(?:\[[\w,.-]+\])?"
+                     r"((?:(?:===?|~=|[<>]=?|!=)[\w.*+!-]+,?)+)?", re.ASCII)
+NPM_SPEC = re.compile(r"((?:@[\w.-]+/)?[a-z0-9][\w.-]*)(?:@([\w.^~*+<>=, |\-]+))?", re.ASCII)
 
 DATA = None
 IMPORTS = MappingProxyType(be_data.IMPORT_MAP)

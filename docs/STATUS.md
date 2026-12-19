@@ -155,3 +155,38 @@ Issues found: `help` answered "no packages found"; vulnerability REVIEW gives no
 **For Agent B (engine)**
 - Still open: extract the package name when the version part is invalid (`requests>=…`).
 - New: `pip install "requests>=…" por favor revisa` treats `por`, `favor`, `revisa` as PyPI packages (BLOCK as lookalikes of pbr / redis). Words after the command in natural-language text should not become packages, or at least not BLOCK.
+
+## Agent B | Audit items 2 to 5
+- Done: UNVERIFIED scores once (25 maximum), with individual failures retained in errors. BLOCK requires a blocking signal. Commands stop at prose boundaries and malformed shell quotes fall back to whitespace splitting. Added plain package questions. All 97 offline tests passed, including the audit examples. Local bundle parser smoke test passed.
+- Next: Agent A to rebundle and verify the suggestion in ASI:One.
+- Blockers: None for the engine.
+
+## 2026-12-18 19:45 · Agent A — audit: ASI:One logs, engine 5606c80 live (rev 12), item 6
+**Audit item 1 (hackblacksite, no reply in ASI:One)**
+- Agentverse log: one message at 18:27:48 COT from an ASI:One sender, `check overall=ALLOW packages=2 engine_ms=622`, ack + reply envelopes sent at 18:27:51. Matches `npm install left-pad express` (the text itself was not logged: with the `@agent1q…` prefix it is > 80 chars). The agent replied in about 3 s; the reply was lost after Agentverse (ASI:One side). `avctl hosting logs` only returns the last ~30 lines, so nothing earlier can be checked.
+
+**Done**
+- Item 6 (agent): engine finds no packages but the text mentions install / pip / npm / conda / check / safe / requirements … -> "🤔 I could not find packages in that. Paste the install command itself, e.g. …" (en/es). Other text keeps the intro.
+- Rebundled engine 5606c80. First deploy (rev 10) FAILED to start: "Circular imports detected". Agentverse rejects the cycle parsers -> typosquat -> resolve -> parsers even though the import is inside `plain_question`. Restored rev 9 code within a minute (rev 11), then fixed it in `scripts/bundle_agent.py`: the flat parser builds the normalized top names from `be_data` instead of importing `be_typosquat` (parser output identical to the packaged engine on the plain-question cases). The bundler now fails on any import cycle (verified: it reports the old cycle).
+- Deployed rev 12. Self-test 534 ms. Live (`avctl chat`): left-pad express ALLOW/ALLOW (the audit's ASI:One suggestion); reqeusts requests BLOCK/ALLOW; `flask please check it` -> flask only; `"requests>=2.0" por favor revisa` -> requests only; `should I install lodash?` -> lodash npm ALLOW; `check flask, django and reqeusts` -> reqeusts BLOCK; `conda install numpy` -> item 6 text; `requests>=…` -> REVIEW requests. `avctl chat` latency is now normal (engine 0.5 s).
+- Commit bb2d977 on `a/agent` + merge of b/engine 5606c80.
+
+**For Agent B (engine) — P0 found live**
+- `Can you check pip install numpy pandas …` is ALLOW locally (Windows) but REVIEW in Agentverse: "Source distribution requires a build; install hooks are unverified". `be_versions.usable_artifacts` matches wheels against `sysconfig.get_platform()`; on Linux that is `linux_x86_64`, which never matches `manylinux_*` / `musllinux_*` wheels. Reproduced locally by patching the platform to `linux-x86_64`: numpy, pandas, cryptography, pydantic-core all REVIEW. Every package with native wheels gets REVIEW in production. The user's platform is unknown to the hosted agent anyway, so accepting a wheel for any mainstream platform (manylinux / musllinux / macosx / win) is probably the right rule.
+- Minor: `check express and left-pad` picks PyPI for `left-pad` (it is in both top lists). `is Django safe?` returns no packages (the agent now asks for the command).
+
+## Agent B | Ecosystem inference and known package questions
+- Done: Unqualified package lists use unambiguous peers as context. Remaining ambiguous names are checked in both registries; a 404 in the other registry does not block an existing package. Known names accept case-insensitive safe/ok/use questions. Removed the parser/typosquat/resolve import cycle. All 105 offline tests passed; the 12-module local bundle passed static cycle inspection including nested imports and both requested parser examples.
+- Next: Agent A to rebundle and check on Agentverse.
+- Blockers: None for local handoff.
+
+## 2026-12-18 20:05 · Agent A — audit item 11 (reply format), engine cb307cc live (rev 14)
+**Done**
+- Item 11 (`agent/render.py`): ASI:One joins single newlines into one paragraph. Verdicts now use one `- ` list item per package separated by blank lines, bold verdicts, and the safe command in a code block (also for `safe`). `details`, `phantoms`, `help` and the intro use list items / blank lines too. Engine errors shown to users are stripped of exception class names (`ValueError`, `ConnectTimeout`, …), in the no-packages REVIEW text and in `details` notes.
+- Rev 13: engine 5606c80 + item 6 + new format (deployed, self-test 512 ms).
+- Engine cb307cc removed the import cycle itself; the bundler's parser rewrite is now optional and `check_cycles` still guards every bundle. **Rev 14 (live now): engine cb307cc + item 6 + item 11.** Self-test 518 ms.
+- Live audit cases on rev 14 (`avctl chat`): left-pad express ALLOW/ALLOW (both npm); reqeusts requests BLOCK/ALLOW; `flask please check it` -> flask; `"requests>=2.0" por favor revisa` -> requests; `should I install lodash?` -> lodash npm; `check flask, django and reqeusts` -> reqeusts BLOCK; `conda install numpy` -> "could not find packages" text; `requests>=…` -> REVIEW; `is Django safe?` -> django ALLOW. Locally also `check express and left-pad` -> both npm.
+- Commits 673cf35 (format) and the cb307cc bundle on `a/agent`, merged b/engine, merged to `main`.
+
+**Still open for Agent B (P0)**
+- Native wheels on Linux: live, `pip install numpy pandas` is still REVIEW "Source distribution requires a build" with cb307cc (see the 19:45 entry; `usable_artifacts` compares wheel tags with `sysconfig.get_platform()` = `linux_x86_64`, never `manylinux_*`). Reproduced locally on cb307cc by patching the platform.
