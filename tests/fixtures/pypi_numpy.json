@@ -1,0 +1,903 @@
+{
+  "source": "https://pypi.org/pypi/numpy/json",
+  "status": 200,
+  "body": {
+    "info": {
+      "name": "numpy",
+      "version": "2.5.5",
+      "project_urls": {
+        "documentation": "https://numpy.org/doc/",
+        "download": "https://pypi.org/project/numpy/#files",
+        "homepage": "https://numpy.org",
+        "release notes": "https://numpy.org/doc/stable/release",
+        "source": "https://github.com/numpy/numpy",
+        "tracker": "https://github.com/numpy/numpy/issues"
+      },
+      "home_page": null,
+      "classifiers": [
+        "Development Status :: 5 - Production/Stable",
+        "Intended Audience :: Developers",
+        "Intended Audience :: Science/Research",
+        "Operating System :: MacOS",
+        "Operating System :: Microsoft :: Windows",
+        "Operating System :: POSIX",
+        "Operating System :: Unix",
+        "Programming Language :: C",
+        "Programming Language :: Python",
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3 :: Only",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
+        "Programming Language :: Python :: 3.15",
+        "Programming Language :: Python :: Implementation :: CPython",
+        "Topic :: Scientific/Engineering",
+        "Topic :: Software Development",
+        "Typing :: Typed"
+      ],
+      "yanked": false
+    },
+    "releases": {
+      "1.0": [
+        {
+          "filename": "numpy-1.0.1.dev3460.win32-py2.4.exe",
+          "packagetype": "bdist_wininst",
+          "requires_python": null,
+          "upload_time": "2006-12-02T02:07:43",
+          "yanked": false
+        }
+      ],
+      "2.2.6": [
+        {
+          "filename": "numpy-2.2.6-cp310-cp310-macosx_10_9_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:27:58",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp310-cp310-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:28:21",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp310-cp310-macosx_14_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:28:30",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp310-cp310-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:28:41",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:29:02",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:29:27",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp310-cp310-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:29:51",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp310-cp310-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:30:18",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp310-cp310-win32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:30:29",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp310-cp310-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:30:48",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp311-cp311-macosx_10_9_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:31:19",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp311-cp311-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:31:41",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp311-cp311-macosx_14_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:31:50",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp311-cp311-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:32:01",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:32:23",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:32:47",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp311-cp311-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:33:11",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp311-cp311-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:33:39",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp311-cp311-win32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:33:50",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp311-cp311-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:34:09",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:34:39",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:35:01",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-macosx_14_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:35:10",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:35:21",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:35:42",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:36:06",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:36:29",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:36:56",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-win32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:37:07",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp312-cp312-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:37:26",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:37:56",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:38:18",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313-macosx_14_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:38:27",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:38:38",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:38:58",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:39:22",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:39:45",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:40:13",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313t-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:40:44",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313t-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:41:05",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313t-macosx_14_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:41:15",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313t-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:41:27",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:41:49",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:42:14",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313t-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:42:37",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313t-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:43:05",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313t-win32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:43:16",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313t-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:43:35",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313-win32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:43:46",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-cp313-cp313-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:44:05",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-pp310-pypy310_pp73-macosx_10_15_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:44:35",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-pp310-pypy310_pp73-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:44:47",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-pp310-pypy310_pp73-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:45:11",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6-pp310-pypy310_pp73-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T21:45:31",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.2.6.tar.gz",
+          "packagetype": "sdist",
+          "requires_python": ">=3.10",
+          "upload_time": "2025-05-17T22:38:04",
+          "yanked": false
+        }
+      ],
+      "2.5.5": [
+        {
+          "filename": "numpy-2.5.5-cp312-cp312-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:10",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp312-cp312-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:13",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp312-cp312-macosx_14_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:15",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp312-cp312-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:17",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp312-cp312-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:19",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:21",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp312-cp312-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:24",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp312-cp312-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:26",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp312-cp312-win32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:28",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp312-cp312-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:30",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp312-cp312-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:32",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp313-cp313-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:34",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp313-cp313-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:36",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp313-cp313-macosx_14_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:38",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp313-cp313-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:40",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:41",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:44",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:46",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp313-cp313-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:48",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp313-cp313-win32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:51",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp313-cp313-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:53",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp313-cp313-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:55",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314-macosx_10_15_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:30:58",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:00",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314-macosx_14_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:02",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:04",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:05",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:08",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:10",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:13",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314t-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:21",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314t-macosx_14_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:24",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314t-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:25",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:27",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:29",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314t-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:32",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314t-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:34",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314t-win32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:36",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314t-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:38",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314t-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:40",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314-win32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:15",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:17",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp314-cp314-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:19",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315-macosx_10_15_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:42",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:45",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315-macosx_14_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:47",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:49",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:50",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:53",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:55",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:57",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315t-macosx_10_15_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:05",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315t-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:07",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315t-macosx_14_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:09",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315t-macosx_14_0_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:11",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315t-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:13",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315t-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:15",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315t-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:17",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315t-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:20",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315t-win32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:22",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315t-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:23",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315t-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:26",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315-win32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:31:59",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:01",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5-cp315-cp315-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:03",
+          "yanked": false
+        },
+        {
+          "filename": "numpy-2.5.5.tar.gz",
+          "packagetype": "sdist",
+          "requires_python": ">=3.12",
+          "upload_time": "2026-11-15T21:32:28",
+          "yanked": false
+        }
+      ]
+    }
+  }
+}

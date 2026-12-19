@@ -59,3 +59,8 @@ Each agent appends at the end of every session:
 - Done: Unqualified package lists use unambiguous peers as context. Remaining ambiguous names are checked in both registries; a 404 in the other registry does not block an existing package. Known names accept case-insensitive safe/ok/use questions. Removed the parser/typosquat/resolve import cycle. All 105 offline tests passed; the 12-module local bundle passed static cycle inspection including nested imports and both requested parser examples.
 - Next: Agent A to rebundle and check on Agentverse.
 - Blockers: None for local handoff.
+
+## Agent B | PyPI wheel detection
+- Done: The source-only signal checks every artifact published for the selected release. Recorded NumPy and pandas metadata reproduce the hosted Linux/Python 3.10 environment and verify ALLOW with clean OSV responses. Linux/Python 3.12 selects the reported latest versions in the fixtures. The docopt source-only regression still returns REVIEW. All 107 offline tests passed.
+- Next: Agent A to rebundle and check the exact message in ASI:One.
+- Blockers: None for local handoff.

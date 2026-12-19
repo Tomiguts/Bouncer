@@ -51,6 +51,10 @@ def recorded(monkeypatch):
             key = "pypi_requests"
         elif "/docopt/" in url:
             key = "pypi_docopt"
+        elif "/numpy/" in url:
+            key = "pypi_numpy"
+        elif "/pandas/" in url:
+            key = "pypi_pandas"
         else:
             key = "pypi_langchain"
         obj = json.loads((ROOT / f"tests/fixtures/{key}.json").read_text(encoding="utf-8"))
@@ -182,6 +186,22 @@ def test_source_build_hooks_are_unknown(recorded):
     assert item["verdict"] == "REVIEW"
     assert any("install hooks" in err for err in item["errors"])
     assert not any(r["code"] == "INSTALL_SCRIPTS" for r in item["reasons"])
+
+
+@pytest.mark.parametrize("python_version,expected", [
+    ((3, 10, 0), ["2.2.6", "2.3.3"]),
+    ((3, 12, 0), ["2.5.5", "3.1.2"]),
+])
+def test_published_wheels_prevent_source_only_warning(recorded, monkeypatch, python_version, expected):
+    from bouncer_engine import versions
+
+    monkeypatch.setattr(versions.sys, "version_info", python_version)
+    monkeypatch.setattr(versions.sysconfig, "get_platform", lambda: "linux-x86_64")
+    result = check("pip install numpy pandas")
+    assert result["overall"] == "ALLOW"
+    assert [f["verdict"] for f in result["findings"]] == ["ALLOW", "ALLOW"]
+    assert [q["version"] for q in recorded[0]] == expected
+    assert not result["errors"]
 
 
 @pytest.mark.parametrize("text", ["git+https://example.test/project.git@main",
