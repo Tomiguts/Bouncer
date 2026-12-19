@@ -74,9 +74,24 @@ def check(text: str, budget_s: float = 10.0) -> dict:
                 info = empty(key[1], key[0])
                 info["error"] = "Invalid version constraint; requested version could not be verified"
                 metadata[key] = info
+        excluded = set()
+        ambiguous = []
+        for group in parsed.alternatives:
+            possible = {k for k in group if k not in metadata or metadata[k]["exists"] is not False}
+            if possible:
+                excluded.update(set(group) - possible)
+            if len(possible) > 1:
+                ambiguous.append(possible)
+                parsed.errors.append("Specify pip or npm for " + group[0][1])
+            for k in possible:
+                if k in metadata and metadata[k]["exists"] is None:
+                    matches[k] = None
         advisories = osv.scan(metadata, started + budget_s)
+        verdicts = {}
         for p in packages:
             key = p["ecosystem"], p["name"], p["version"]
+            if key in excluded:
+                continue
             match = matches[key]
             item = finding(p, metadata[key], match, advisories.get(key))
             if match and (key[0], match["target"], None) in metadata:
@@ -87,13 +102,17 @@ def check(text: str, budget_s: float = 10.0) -> dict:
                 if candidate["verdict"] == "ALLOW" and not any(
                         r["code"].startswith("VULN_") for r in candidate["reasons"]):
                     item["suggestion"] = target
-            if metadata[key]["exists"] is False:
+            if metadata[key]["exists"] is False and key[1] not in result["phantoms"]:
                 result["phantoms"].append(key[1])
             result["findings"].append(item)
+            verdicts[key] = item["verdict"]
             result["errors"].extend(f"{key[1]}: {e}" for e in item["errors"])
         levels = ("EMPTY", "ALLOW", "REVIEW", "BLOCK")
         if packages:
-            result["overall"] = max((f["verdict"] for f in result["findings"]), key=levels.index)
+            for group in ambiguous:
+                alternatives = [verdicts.pop(k, "REVIEW") for k in group]
+                verdicts[next(iter(group))] = "BLOCK" if all(v == "BLOCK" for v in alternatives) else "REVIEW"
+            result["overall"] = max(verdicts.values(), default="REVIEW", key=levels.index)
             if (parsed.errors or result["truncated"]) and result["overall"] == "ALLOW":
                 result["overall"] = "REVIEW"
             if not parsed.errors and not result["truncated"]:

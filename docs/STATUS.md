@@ -54,3 +54,8 @@ Each agent appends at the end of every session:
 - Done: UNVERIFIED scores once (25 maximum), with individual failures retained in errors. BLOCK requires a blocking signal. Commands stop at prose boundaries and malformed shell quotes fall back to whitespace splitting. Added plain package questions. All 97 offline tests passed, including the audit examples. Local bundle parser smoke test passed.
 - Next: Agent A to rebundle and verify the suggestion in ASI:One.
 - Blockers: None for the engine.
+
+## Agent B | Ecosystem inference and known package questions
+- Done: Unqualified package lists use unambiguous peers as context. Remaining ambiguous names are checked in both registries; a 404 in the other registry does not block an existing package. Known names accept case-insensitive safe/ok/use questions. Removed the parser/typosquat/resolve import cycle. All 105 offline tests passed; the 12-module local bundle passed static cycle inspection including nested imports and both requested parser examples.
+- Next: Agent A to rebundle and check on Agentverse.
+- Blockers: None for local handoff.

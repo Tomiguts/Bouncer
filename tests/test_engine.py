@@ -305,3 +305,21 @@ def test_left_pad_downloads_and_osv_unavailable(recorded, monkeypatch):
     assert (item["verdict"], item["score"]) == ("REVIEW", 40)
     assert sum(r["points"] for r in item["reasons"] if r["code"] == "UNVERIFIED") == 25
     assert len(item["errors"]) == 2
+
+
+def test_question_checks_both_when_context_is_missing(recorded, monkeypatch):
+    original = requests.get
+    urls = []
+
+    def get(url, **kwargs):
+        urls.append(url)
+        if "pypi.org" in url:
+            return original("https://pypi.org/pypi/fake-ai-helper-999/json", **kwargs)
+        return original(url, **kwargs)
+
+    monkeypatch.setattr(requests, "get", get)
+    result = check("check left-pad")
+    assert any("pypi.org" in url for url in urls)
+    assert any("registry.npmjs.org" in url for url in urls)
+    assert result["overall"] != "BLOCK" and not result["phantoms"]
+    assert [f["ecosystem"] for f in result["findings"]] == ["npm"]
