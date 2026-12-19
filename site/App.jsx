@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import './App.css';
 
 const examples = [
@@ -38,9 +38,70 @@ export default function App() {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const item = examples[active];
+  const [inFrame] = useState(() => { try { return window.self !== window.top; } catch (e) { return true; } });
+  const [popupBlocked, setPopupBlocked] = useState(false);
+  const codeRef = useRef(null);
+  const ASI_URL = 'https://asi1.ai/ai/agent1qw3cwackxwk63h2pz93ncxh3znewedr486my4ujp49lw7kl3axrf5jlxf0e';
+  const PAGE_URL = 'https://tomiguts.github.io/Bouncer/';
+  const legacyCopy = (text) => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  };
   const copyInput = async () => {
     setCopyError(false);
-    try { await navigator.clipboard.writeText(item.command); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { setCopied(false); setCopyError(true); }
+    let ok = false;
+    try { await navigator.clipboard.writeText(item.command); ok = true; } catch (e) { ok = legacyCopy(item.command); }
+    if (ok) { setCopied(true); setTimeout(() => setCopied(false), 1800); return; }
+    setCopied(false); setCopyError(true);
+    try { const r = document.createRange(); r.selectNodeContents(codeRef.current); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) {}
+  };
+  const openAsi = (e) => {
+    if (!inFrame) return;
+    e.preventDefault();
+    const w = window.open(ASI_URL, '_blank');
+    if (!w) setPopupBlocked(true);
+  };
+  const [q, setQ] = useState('pip install reqeusts langchain fake-ai-helper-999');
+  const [rows, setRows] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const STOP = new Set(['please', 'check', 'it', 'and', 'is', 'safe', 'thanks', 'por', 'favor', 'revisa', 'this', 'that']);
+  const parseNames = (text) => {
+    const t = text.replace(/[`"']/g, ' ');
+    const eco = /\b(npm|yarn|pnpm)\b/i.test(t) ? 'npm' : 'pypi';
+    const m = t.match(/\b(?:pip3?|poetry\s+add|uv\s+add|npm\s+(?:i|install|add)|yarn\s+add|pnpm\s+(?:add|i|install))\b([\s\S]*)/i);
+    const out = [];
+    for (const w of (m ? m[1] : t).split(/[\s,;]+/)) {
+      if (!w || w.startsWith('-') || w.toLowerCase() === 'install') continue;
+      if (STOP.has(w.toLowerCase())) break;
+      const name = w.replace(/(==|>=|<=|~=|!=|<|>).*$/, '').match(/^(@?[A-Za-z0-9][A-Za-z0-9._\/-]*)/);
+      if (name && !out.includes(name[1])) out.push(name[1]);
+      if (out.length >= 8) break;
+    }
+    return { eco, names: out };
+  };
+  const lookup = async (eco, name) => {
+    try {
+      const url = eco === 'npm' ? 'https://registry.npmjs.org/' + name.replace('/', '%2f') + '/latest' : 'https://pypi.org/pypi/' + encodeURIComponent(name) + '/json';
+      const res = await fetch(url);
+      if (res.status === 404) return { name, eco, state: 'missing' };
+      if (!res.ok) return { name, eco, state: 'unknown' };
+      const data = await res.json();
+      return { name, eco, state: 'found', version: eco === 'npm' ? data.version : data.info.version };
+    } catch (e) { return { name, eco, state: 'unknown' }; }
+  };
+  const runCheck = async () => {
+    const { eco, names } = parseNames(q);
+    if (!names.length) { setRows([]); return; }
+    setBusy(true);
+    setRows(await Promise.all(names.map((n) => lookup(eco, n))));
+    setBusy(false);
   };
 
   return <div className="site-shell">
@@ -54,8 +115,20 @@ export default function App() {
         <div className="eyebrow"><span className="pulse" /> AI package safety agent</div>
         <h1>Is it safe<br /><em>to install?</em></h1>
         <p className="hero-copy">Bouncer checks packages before they touch your codebase, so AI suggestions don’t become security incidents.</p>
-        <a className="primary-button" href="https://asi1.ai/ai/agent1qw3cwackxwk63h2pz93ncxh3znewedr486my4ujp49lw7kl3axrf5jlxf0e" target="_blank" rel="noreferrer">Try Bouncer on ASI:One <span aria-hidden="true">↗</span></a>
+        <a className="primary-button" href={ASI_URL} target="_blank" rel="noreferrer" onClick={openAsi}>Try Bouncer on ASI:One <span aria-hidden="true">↗</span></a>
+        {popupBlocked && <p className="frame-note">This embedded preview blocks ASI:One. <a href={PAGE_URL} target="_blank" rel="noreferrer">Open this page in a new tab</a> and press the button there, or copy the address:<code>{ASI_URL}</code></p>}
         <div className="hero-note"><span>↳</span> Works with pip &amp; npm</div>
+      </section>
+
+      <section className="try-section container" id="try">
+        <div className="try-box">
+          <p className="kicker">Try it here, no sign-in</p>
+          <h2 className="try-title">Does the package your AI suggested even exist?</h2>
+          <div className="try-row"><input className="try-input" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') runCheck(); }} aria-label="Install command" spellCheck="false" /><button className="try-button" onClick={runCheck} disabled={busy}>{busy ? 'Checking…' : 'Check names'}</button></div>
+          {rows && rows.length === 0 && <p className="try-note">Paste an install command like <code>pip install requests</code> or <code>npm install express</code>.</p>}
+          {rows && rows.length > 0 && <div className="reply-list try-results">{rows.map((r) => <div className="reply-line" key={r.name}><span className={`badge ${r.state === 'found' ? 'allow' : r.state === 'missing' ? 'block' : 'review'}`}>{r.state === 'found' ? 'EXISTS' : r.state === 'missing' ? 'NOT FOUND' : 'UNKNOWN'}</span><strong>{r.name}</strong><span>{r.state === 'found' ? 'on ' + (r.eco === 'npm' ? 'npm' : 'PyPI') + ', latest ' + r.version : r.state === 'missing' ? 'not on ' + (r.eco === 'npm' ? 'npm' : 'PyPI') + ': a name an AI made up, or a typo' : 'registry did not answer, try again'}</span></div>)}</div>}
+          <p className="try-note">Name check only. Lookalike typosquats, known CVEs for your exact version and the safe install command come from the full agent: <a href={ASI_URL} target="_blank" rel="noreferrer" onClick={openAsi}>run the full check on ASI:One ↗</a> (needs a free ASI:One account).</p>
+        </div>
       </section>
 
       <section className="demo-section container" id="demo">
@@ -64,7 +137,7 @@ export default function App() {
           <div className="window-bar"><div className="dots"><i /><i /><i /></div><span>bouncer / recorded-reply</span><span className="window-status">● RECORDED REPLY</span></div>
           <div className="tabs" role="tablist" aria-label="Recorded package checks">{examples.map((example, i) => <button key={example.label} className={active === i ? 'tab active' : 'tab'} onClick={() => { setActive(i); setCopied(false); setCopyError(false); }} role="tab" aria-selected={active === i}>{String(i + 1).padStart(2, '0')} <span>{example.label}</span></button>)}</div>
           <div className="terminal-body">
-            <div className="command-row"><span className="prompt">$</span><code>{item.command}</code><button className="copy-button" onClick={copyInput} aria-live="polite">{copied ? 'Copied ✓' : copyError ? 'Copy failed' : 'Copy input'}</button></div>
+            <div className="command-row"><span className="prompt">$</span><code ref={codeRef}>{item.command}</code><button className="copy-button" onClick={copyInput} aria-live="polite">{copied ? 'Copied ✓' : copyError ? 'Selected: press Ctrl+C' : 'Copy input'}</button></div>
             <div className="reply-label">Recorded reply</div>
             <div className="reply-list">{item.reply.map(([status, pkg, detail]) => <div className="reply-line" key={pkg}><span className={`badge ${status.toLowerCase()}`}>{status}</span><strong>{pkg}</strong>{detail && <span className="detail">— {detail}</span>}</div>)}</div>
             <div className="safe-command"><span className="safe-label">SAFE COMMAND</span><code>{item.safe}</code></div>
