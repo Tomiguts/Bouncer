@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import re
 import time
+import unicodedata
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -42,7 +43,8 @@ COMMANDS = {
     "who are you": "intro", "what can you do": "intro", "quien eres": "intro",
     "que haces": "intro", "que puedes hacer": "intro",
     "details": "details", "detail": "details", "evidence": "details",
-    "why": "details", "explain": "details", "por que": "details", "explica": "details",
+    "why": "details", "explain": "details", "porque": "details", "pq": "details", "xq": "details",
+    "explica": "details", "explicame": "details", "explicar": "details",
     "detalles": "details", "detalle": "details", "evidencia": "details",
     "safe": "safe", "seguro": "safe",
     "phantoms": "phantoms", "phantom": "phantoms", "fantasmas": "phantoms",
@@ -57,12 +59,15 @@ MENTION = re.compile(r"@[\w.-]+|\bagent1q[0-9a-z]{20,}\b|^\s*bouncer\b[\s,:]*", 
 INSTALL_HINT = re.compile(
     r"\b(pip3?|pipx|npm|npx|yarn|pnpm|uv|uvx|poetry|conda|install|instalar|instala|"
     r"requirements|package\.json|check|revisa|revisar|verifica|safe|seguro|segura|dependenc\w*|librer\w*|paquetes?|packages?|librar\w*)\b", re.I)
-ACCENTS = str.maketrans("áéíóúüñ¿¡", "aeiouun  ")
+def fold(text: str) -> str:
+    """Remove accents (é -> e, ñ -> n, ü -> u) so Spanish commands match with or without them."""
+    return "".join(c for c in unicodedata.normalize("NFKD", text) if not unicodedata.combining(c))
 
 
 def normalize(text: str) -> str:
     """Lowercase, drop @mentions / agent addresses / accents / punctuation / filler words."""
-    text = MENTION.sub(" ", text or "").lower().translate(ACCENTS)
+    text = fold(MENTION.sub(" ", text or "").lower())
+    text = re.sub(r"\bpor\s+que\b", "porque", text)   # "por qué" / "por que" / "porque"
     text = re.sub(r"[^\w?]+", " ", text)
     words = [w for w in text.replace("?", " ? ").split() if w not in FILLER]
     if len(words) > 1:

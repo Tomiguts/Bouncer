@@ -265,3 +265,16 @@ Issues found: `help` answered "no packages found"; vulnerability REVIEW gives no
 - Emoji/punctuation-only messages route to the intro without calling the engine (the engine returns REVIEW "Unsupported package specification" for them).
 - The engine now puts "Did you mean X?" in the reason; render no longer appends it twice (rev 21).
 - **Rev 21 live**, self-test 462 ms. Live on rev 20/21 with `@bouncer ` prefix and collapsed newlines, starred rows: 1 requests flask ALLOW/ALLOW; 2 reqeusts BLOCK + requests; 12 git URL REVIEW, flask ALLOW; 21 left-pad express ALLOW/ALLOW; 22 expresss BLOCK, exprses BLOCK "npm security holding package. Did you mean express?"; 25 @angular/core @types/node ALLOW; 32 flask==2.3.2 REVIEW fixed 3.1.3, reqeusts BLOCK, safe `pip install "flask>=3.1.3" requests numpy==2.2.6`; 34 package.json with devDependencies: colourama BLOCK; 39 imports one line: request BLOCK, botocore ALLOW; 44 demo BLOCK/ALLOW/BLOCK; 45 lodash / Django / flask-django-reqeusts as expected. Also event-stream@3.3.6 BLOCK (compromised release), emoji -> intro, repeat -> cache (0.05 s). Engine 0.3-1.4 s.
+
+## Agent B | ASI:One follow-up regressions
+- Done: Verdict words before npm commands do not affect the package findings. Unicode lookalikes remain visible and show the non-ASCII validation reason. A verified replacement stays in the safe command even when the blocked name has its own advisory. Low downloads alone do not discard the replacement. Missing verification, advisories and other risk signals prevent an installation suggestion.
+- Verified: All 243 offline tests passed, including both input formats for the new regressions. The local bundle returned BLOCK for both names in the exact ASI:One message against live registries and OSV. It returned npm install cross-env for the standalone and mixed examples.
+- Next: Rebundle and deploy from the new b/engine commit to verify hosted presentation.
+- Blockers: None for the engine.
+
+## 2026-12-18 22:40 · Agent A — engine 425c486 live (rev 22), site v5, Spanish follow-ups
+**Done**
+- Site: owner's patch (`exprses` -> REMOVED, `expresss` -> SUSPICIOUS for npm 0.0.0 placeholders) copied into `site/`, PR #11 merged, Pages republished, verified in a browser. `site_v4_patch/` was never tracked; deleted from the shared checkout.
+- Follow-ups: `fold()` removes accents (NFKD) and `normalize()` maps `por que` -> `porque` BEFORE dropping the filler word `por`, which used to turn "por qué" into "que" (-> engine -> greeting). Now `por qué`, `por qué?`, `¿Por qué?`, `POR QUÉ`, `porque`, `pq`, `xq`, `explica`, `explícame`, `detalles`, `why?`, `WHY?` all route to `details`. Phrases like `why should I install lodash?` and `por favor revisa flask` still go to the check.
+- Rebundled engine 425c486 (cycle guard passes; cache keyed on `425c486`). Deployed **rev 22**, self-test 475 ms.
+- Live (`avctl chat`, `@bouncer ` prefix): all starred rows as on rev 21 (1, 2, 12, 21, 22, 25, 32, 34, 39, 44, 45), plus `crossenv` BLOCK with `npm install cross-env`, `рython-dateutil` (Cyrillic р) BLOCK "Did you mean python-dateutil? (homoglyph)", and the six follow-ups (`por qué`, `por qué?`, `porque`, `explica`, `detalles`, `why?`) each returned the evidence of the last check (logs: `route=details`). Engine 0.3-1.6 s.

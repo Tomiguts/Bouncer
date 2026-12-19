@@ -102,6 +102,7 @@ class Parsed:
     blocked: bool = False
     lockfile: bool = False
     lookalikes: dict = field(default_factory=dict)
+    non_ascii: set = field(default_factory=set)
 
 
 def version_parts(token, eco):
@@ -111,12 +112,6 @@ def version_parts(token, eco):
 
 
 def spec(out, token, eco):
-    if not token.isascii():
-        folded = token.lower().translate(str.maketrans("аеорсхуі", "aeopcxyi"))
-        if folded in KNOWN[eco] and folded != token.lower():
-            out.items.append(Candidate(token, eco))
-            out.lookalikes[(eco, token.lower())] = folded
-            return
     if eco == "npm" and re.fullmatch(r"(?:github:|file:)\S+|[\w.-]+/[\w.-]+(?:#\S+)?", token):
         out.items.append(Candidate(token, eco, external=True))
         out.external.add((eco, token))
@@ -132,6 +127,23 @@ def spec(out, token, eco):
         except ValueError:
             pass
         out.errors.append("Direct URL dependency was not verified")
+        return
+    name, version = token, None
+    if eco == "pypi":
+        parts = version_parts(token, eco)
+        if parts:
+            name, version = parts.groups()
+    else:
+        parts = re.fullmatch(r"((?:@[\w.-]+/)?[\w.-]+)(?:@(.*))?", token)
+        if parts:
+            name, version = parts.groups()
+    if not name.isascii() and re.fullmatch(r"(?:@[\w.-]+/)?[\w.-]+", name):
+        key = (eco, normalize(name, eco))
+        out.items.append(Candidate(name, eco, version))
+        out.non_ascii.add(key)
+        folded = key[1].translate(str.maketrans("аеорсхуі", "aeopcxyi"))
+        if folded != key[1] and any(normalize(folded, registry) in known for registry, known in KNOWN.items()):
+            out.lookalikes[key] = folded
         return
     pattern = PY_SPEC if eco == "pypi" else NPM_SPEC
     match = pattern.fullmatch(token)
@@ -341,6 +353,8 @@ def parse(text):
             head, sep, tail = line.partition(" import ") if line.startswith("from ") else ("", "", line)
             lines.append(head + sep + re.sub(r"[,;]?\s+(?=import\s+)", "\n", tail))
         text = "\n".join(lines)
+    has_command = any(COMMAND.search(line) and not line.lstrip().startswith(("import ", "from ", "#"))
+                      for line in text.splitlines())
     for line in text.splitlines():
         line = line.strip()
         if not line or line.startswith(("#", "//", "\x60\x60\x60")):
@@ -375,6 +389,8 @@ def parse(text):
                 names = [n.strip().split()[0] for n in line[7:].split("#")[0].split(",") if n.strip()]
             out.items.extend(Candidate(n, "pypi", imported=True) for n in names)
         else:
+            if has_command and "command" not in kinds:
+                continue
             if re.search(r"(?:^|\s)(?:-r|--requirement)\s+", line):
                 kinds.add("manifest")
                 out.errors.append("Paste the file contents of included requirements")

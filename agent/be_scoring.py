@@ -24,7 +24,10 @@ def finding(package, info, typo, advisory=None):
         reasons.append(dict(code=code, points=points, detail=detail, source=source))
 
     if typo:
-        add("TYPOSQUAT", 60, f"Did you mean {typo['target']}? ({typo['method']})", "local popularity list")
+        detail = f"Resembles {typo['target']} ({typo['method']})"
+        if not package["name"].isascii():
+            detail += ". This is not a valid package name (non-ASCII characters)."
+        add("TYPOSQUAT", 60, detail, "local popularity list")
     if eco == "npm" and (info.get("selected") or info["latest_version"]) == "0.0.1-security":
         add("MALICIOUS", 100, "npm security holding package")
     if eco == "npm":
@@ -98,7 +101,7 @@ def safe_command(findings, metadata, extras=None):
         name = item["suggestion"] if item["verdict"] == "BLOCK" else item["name"]
         if not name or item["verdict"] == "REVIEW":
             continue
-        if any(r["code"].startswith("VULN_") for r in item["reasons"]):
+        if name == item["name"] and any(r["code"].startswith("VULN_") for r in item["reasons"]):
             continue
         version = item["version"] if name == item["name"] else None
         selected = metadata[(eco, name, version)]["selected"] if version else None
