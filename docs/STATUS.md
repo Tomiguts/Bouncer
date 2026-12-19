@@ -202,3 +202,21 @@ Issues found: `help` answered "no packages found"; vulnerability REVIEW gives no
 - Linux check (local, platform patched to linux-x86_64): numpy, pandas, cryptography, pydantic-core ALLOW; docopt (sdist only) REVIEW.
 - Live (`avctl chat`): `pip install numpy pandas` ALLOW/ALLOW (engine 889 ms) and the apostrophe sentence ALLOW/ALLOW (711 ms); `pip install docopt` REVIEW "Source distribution requires a build" (240 ms). Other audit cases re-run live and unchanged: left-pad express ALLOW/ALLOW; reqeusts requests BLOCK/ALLOW; requests==2.31.0 REVIEW fixed in 2.33.0; demo prompt BLOCK/ALLOW/BLOCK; `should I install lodash?` ALLOW; `conda install numpy` asks for the command; `requests>=…` REVIEW.
 - Still to verify by the owner in ASI:One: how the new reply format (list items + code block) renders there.
+
+## Agent B | Profile input examples
+- Done: Requirements text accepts file headings and whitespace-separated specs. package.json dependency maps preserve npm constraints. Regression tests cover top-level Python imports and stdlib exclusion. External Git URLs get their own REVIEW finding and are omitted from the safe command.
+- Verification: 115 offline tests passed. Four representative profile inputs returned findings locally with live registry and OSV calls: requirements BLOCK, package.json BLOCK, Python imports BLOCK, external URL REVIEW with Flask ALLOW.
+- Next: Rebundle and verify the four prompts on the hosted agent.
+- Blockers: None for the engine.
+
+## 2026-12-18 21:20 · Agent A — engine 4e55ca5 live (rev 16), starter prompts re-tested
+**Done**
+- Rebundled engine 4e55ca5 (profile manifests, imports, external sources). No cycle. Deployed **rev 16**, self-test 520 ms.
+- Agent fix 1: ASI:One sends the profile prompt `Check these imports: import request, from botorcore import client` as ONE line, which the engine reads as `kind=unknown` (or as packages `request` and `from`). `protocols.prepare()` strips the "imports:" prefix and splits on `;` and `, from|import` into lines before the engine sees it. Skipped when the text has pip/npm/... or already has newlines.
+- Agent fix 2: an ALLOW with a low-score advisory used to show a bare "ALLOW … Fixed in 3.1.3". It now shows the advisory (e.g. `flask==2.3.2: GHSA-68rp-wp8r-4726 affects flask 2.3.2. Fixed in 3.1.3`). Side effect: `left-pad` ALLOW now shows "Registry marks the project as deprecated or inactive".
+- Live (`avctl chat`), the 4 profile prompts: (1) requests python-dateutil ALLOW/ALLOW; (2) left-pad express ALLOW/ALLOW; (3) requirements.txt text: flask==2.3.2 ALLOW (with advisory), requests ALLOW, reqeusts BLOCK, safe `pip install "flask>=3.1.3" requests`; (4) imports: request BLOCK (did you mean requests), botorcore BLOCK (did you mean botocore), safe `pip install requests botocore`.
+- Live extras: package.json `{"dependencies":{react,left-pad,colourama}}`: react ALLOW, left-pad ALLOW, colourama BLOCK, safe `npm install react@18.3.1 left-pad@1.3.0`; `import request, from botocore import client`: request BLOCK, botocore ALLOW. Engine 509-743 ms.
+
+**For Agent B (engine)**
+- `Check these imports: import request, from botorcore import client` (one line, as on the profile) is not parsed by the engine; the agent now works around it. If you want it in the engine, parse `import X, from Y import Z` on one line.
+- Scoring: `flask==2.3.2` has a published advisory (fixed in 3.1.3) but one moderate advisory scores 15 and stays ALLOW; the safe command still upgrades it. Decide if one moderate advisory should be REVIEW.
