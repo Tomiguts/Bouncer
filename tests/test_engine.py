@@ -141,7 +141,7 @@ def test_scoring(recorded):
     info.update(has_install_scripts=True, weekly_downloads=1, deprecated=True, yanked=True,
                 first_release=(date.today()-timedelta(days=2)).isoformat(), repo_url=None)
     result = finding(dict(name="express", ecosystem="npm", version=None), info, None)
-    assert result["score"] == 100 and result["verdict"] == "BLOCK"
+    assert result["score"] == 100 and result["verdict"] == "REVIEW"
     assert {r["code"]: r["points"] for r in result["reasons"]} == {
         "VERY_NEW": 35, "LOW_DOWNLOADS": 15, "INSTALL_SCRIPTS": 20, "DEPRECATED": 15,
         "YANKED": 15, "NO_REPO": 10}
@@ -283,3 +283,25 @@ def test_invalid_version_is_local_to_package(recorded):
     result = check('pip install "requests>=\u2026" langchain')
     assert [item["verdict"] for item in result["findings"]] == ["REVIEW", "ALLOW"]
     assert [q["package"]["name"] for q in recorded[0]] == ["langchain"]
+
+
+def test_left_pad_downloads_and_osv_unavailable(recorded, monkeypatch):
+    def offline(*args, **kwargs):
+        raise requests.ConnectionError()
+    original_get = requests.get
+
+    def get(url, **kwargs):
+        if "api.npmjs.org" in url:
+            return offline()
+        response = original_get(url, **kwargs)
+        body = response.json()
+        body["versions"][body["dist-tags"]["latest"]]["deprecated"] = "Deprecated"
+        response._content = json.dumps(body).encode()
+        return response
+
+    monkeypatch.setattr(requests, "get", get)
+    monkeypatch.setattr(requests, "post", offline)
+    item, = check("npm install left-pad")["findings"]
+    assert (item["verdict"], item["score"]) == ("REVIEW", 40)
+    assert sum(r["points"] for r in item["reasons"] if r["code"] == "UNVERIFIED") == 25
+    assert len(item["errors"]) == 2

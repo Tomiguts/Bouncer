@@ -8,6 +8,8 @@ def finding(package, info, typo, advisory=None):
     errors = [info["error"]] if info["error"] else []
 
     def add(code, points, detail, source=eco):
+        if code == "UNVERIFIED" and any(r["code"] == code for r in reasons):
+            return
         reasons.append(dict(code=code, points=points, detail=detail, source=source))
 
     if typo:
@@ -52,7 +54,9 @@ def finding(package, info, typo, advisory=None):
     if not reasons:
         add("OK", 0, "No risk signals in the completed checks")
     score = min(100, sum(r["points"] for r in reasons))
-    verdict = "BLOCK" if score >= 60 else "REVIEW" if score >= 25 else "ALLOW"
+    blocking = any(r["code"] in {"NOT_FOUND", "TYPOSQUAT", "MALICIOUS", "VULN_CRITICAL"}
+                   for r in reasons)
+    verdict = "BLOCK" if score >= 60 and blocking else "REVIEW" if score >= 25 else "ALLOW"
     return dict(**package, score=score, verdict=verdict, reasons=reasons, errors=errors,
                 suggestion=None, fixed_version=advisory.get("fixed_version") if advisory else None,
                 checked=checked)
