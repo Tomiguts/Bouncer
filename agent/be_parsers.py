@@ -17,6 +17,45 @@ VALUE_FLAGS = frozenset("-i --index-url --extra-index-url -r --requirement -c --
                         "--registry --prefix --cache-dir --python -f --find-links -e --editable".split())
 DISPLAY_FLAGS = frozenset("-q -v --quiet --verbose --no-cache-dir --upgrade -U -y --yes "
                           "--save --save-dev -D --user".split())
+STOPWORDS = frozenset("please check it and is safe thanks thank you por favor revisa y es seguro gracias".split())
+
+
+def command_args(text):
+    try:
+        words = shlex.split(text, comments=True)
+    except ValueError:
+        words = [word.strip("\"'") for word in text.split("#", 1)[0].split()]
+    for word in words:
+        # Keep punctuation belonging to requirements (extras, bounds and epochs).
+        boundary = re.search(r"\?|!(?!=|\d)|\.$|;|,(?![<>=!~]|[\w.,-]*\])", word)
+        if boundary:
+            word = word[:boundary.start()]
+        if word.casefold() in STOPWORDS:
+            break
+        if word:
+            yield word
+        if boundary:
+            break
+
+
+def plain_question(text):
+    import be_data
+    RANKS = {eco: tuple((n.lower() if eco == "npm" else re.sub(r"[-_.]+", "-", n.lower()),)
+                        for n in be_data.TOP[eco]["packages"]) for eco in ("pypi", "npm")}
+
+    match = re.fullmatch(r"(?:should I install|I want to install|install|check)\s+(.+?)\??"
+                         r"|is\s+(.+?)\s+safe\??", text, re.I)
+    if not match:
+        return None
+    names = re.split(r"\s*,\s*|\s+and\s+", match[1] or match[2], flags=re.I)
+    out = Parsed("command")
+    for name in names:
+        if not NPM_SPEC.fullmatch(name) or name.casefold() in STOPWORDS:
+            return None
+        npm = name.startswith("@") or (any(row[0] == name for row in RANKS["npm"])
+                                      and not any(row[0] == name for row in RANKS["pypi"]))
+        spec(out, name, "npm" if npm else "pypi")
+    return out
 
 
 @dataclass(frozen=True)
@@ -33,14 +72,28 @@ class Parsed:
     items: list = field(default_factory=list)
     errors: list = field(default_factory=list)
     uncertain: set = field(default_factory=set)
+    invalid_versions: set = field(default_factory=set)
+
+
+def version_parts(token, eco):
+    if eco == "pypi":
+        return re.fullmatch(r"([\w.-]+(?:\[[\w,.-]+\])?)\s*([<>=!~].*)", token, re.ASCII)
+    return re.fullmatch(r"((?:@[\w.-]+/)?[\w.-]+)@(.*)", token, re.ASCII)
 
 
 def spec(out, token, eco):
-    match = (PY_SPEC if eco == "pypi" else NPM_SPEC).fullmatch(token)
+    pattern = PY_SPEC if eco == "pypi" else NPM_SPEC
+    match = pattern.fullmatch(token)
     if match:
         out.items.append(Candidate(match[1], eco, match[2]))
     else:
-        out.errors.append("Unsupported package specification")
+        parts = version_parts(token, eco)
+        base = pattern.fullmatch(parts[1]) if parts else None
+        if base:
+            out.items.append(Candidate(base[1], eco, parts[2]))
+            out.invalid_versions.add((eco, base[1]))
+        else:
+            out.errors.append("Unsupported package specification")
 
 
 def command(out, cmd, args):
@@ -70,6 +123,10 @@ def parse(text):
     if not isinstance(text, str) or not text.strip():
         return out
     text = text.strip()
+    if not COMMAND.search(text):
+        question = plain_question(text)
+        if question:
+            return question
     if re.fullmatch(r"https://github\.com/[\w.-]+/[\w.-]+/?", text):
         return Parsed("github_repo", errors=["Repository contents were not checked"])
     if text.startswith("{"):
@@ -119,12 +176,12 @@ def parse(text):
         match = COMMAND.search(line)
         if match and not line.startswith(("import ", "from ", "'", '"', "print(")):
             kinds.add("command")
-            segments = re.split(r"&&|\|\||[;|]", line[match.start():])
+            segments = re.split(r"&&|\|\||\|", line[match.start():].partition(";")[0])
             for segment in segments:
                 segment = segment.strip()
                 cmd = COMMAND.match(segment)
                 if cmd:
-                    command(out, cmd[0], shlex.split(segment[cmd.end():], comments=True))
+                    command(out, cmd[0], command_args(segment[cmd.end():]))
                 else:
                     out.errors.append("Additional shell segment was not checked")
             continue
@@ -142,7 +199,7 @@ def parse(text):
         else:
             dep, marker, _ = line.split("#")[0].partition(";")
             dep = re.sub(r"\s*(==|!=|~=|<=|>=|<|>|,)\s*", r"\1", dep.strip())
-            if PY_SPEC.fullmatch(dep):
+            if "command" not in kinds and (PY_SPEC.fullmatch(dep) or version_parts(dep, "pypi")):
                 kinds.add("manifest")
                 if marker:
                     out.errors.append("Conditional requirement was not evaluated")

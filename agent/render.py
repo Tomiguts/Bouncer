@@ -138,6 +138,15 @@ def render_phantoms(v: dict) -> str:
             "and attackers register them later:\n" + "\n".join(f"• {n}" for n in names))
 
 
+def render_no_packages(lang: str = "en") -> str:
+    """The text talks about installing but no package could be found in it."""
+    if lang == "es":
+        return ("🤔 No encontré paquetes en eso. Pega el comando de instalación tal cual, "
+                "p. ej. pip install requests flask o npm install express.")
+    return ("🤔 I could not find packages in that. Paste the install command itself, "
+            "e.g. pip install requests flask or npm install express.")
+
+
 def render_unparsed(v: dict, lang: str = "en") -> str:
     """REVIEW/BLOCK with no findings: an install command whose packages could not be read."""
     why = "; ".join(v.get("errors") or []) or "unreadable package specification"

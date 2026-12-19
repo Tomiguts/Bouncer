@@ -74,6 +74,14 @@ DATA_REWRITES = {
         ('DATA = Path(__file__).with_name("data")', "DATA = None"),
         ('json.loads((DATA / "import_map.json").read_text(encoding="utf-8"))', "be_data.IMPORT_MAP"),
     ],
+    "parsers.py": [
+        # Agentverse refuses import cycles, even inside a function:
+        # parsers -> typosquat -> resolve -> parsers. Only the normalized top names are needed.
+        ("    from be_typosquat import RANKS\n",
+         "    import be_data\n"
+         "    RANKS = {eco: tuple((n.lower() if eco == \"npm\" else re.sub(r\"[-_.]+\", \"-\", n.lower()),)\n"
+         "                        for n in be_data.TOP[eco][\"packages\"]) for eco in (\"pypi\", \"npm\")}\n"),
+    ],
     "typosquat.py": [
         ('json.loads((DATA / f"top_{eco}.json").read_text(encoding="utf-8"))', "be_data.TOP[eco]"),
     ],
@@ -121,6 +129,30 @@ def rewrite(src: str, text: str) -> str:
     return HEADER.format(src=src) + text
 
 
+def check_cycles(out: Path) -> None:
+    """Fail if the flat modules import each other in a cycle (Agentverse refuses to start)."""
+    names = set(MODULES.values()) | {"be_data"}
+    graph = {}
+    for name in names:
+        text = (out / f"{name}.py").read_text(encoding="utf-8")
+        deps = re.findall(r"(?m)^\s*(?:from|import) (\w+)", text)
+        graph[name] = {d for d in deps if d in names and d != name}
+    state = {}
+
+    def visit(node, path):
+        if state.get(node) == "done":
+            return
+        if state.get(node) == "open":
+            raise SystemExit("Import cycle (Agentverse rejects it): " + " -> ".join(path[path.index(node):] + [node]))
+        state[node] = "open"
+        for dep in sorted(graph[node]):
+            visit(dep, path + [node])
+        state[node] = "done"
+
+    for node in sorted(graph):
+        visit(node, [])
+
+
 def data_module(src: Source) -> str:
     imports = json.loads(src.read("data/import_map.json"))
     top = {eco: json.loads(src.read(f"data/top_{eco}.json")) for eco in ("pypi", "npm")}
@@ -144,6 +176,7 @@ def main() -> int:
     for rel, name in MODULES.items():
         (out / f"{name}.py").write_text(rewrite(rel, src.read(rel)), encoding="utf-8", newline="\n")
     (out / "be_data.py").write_text(data_module(src), encoding="utf-8", newline="\n")
+    check_cycles(out)
     print(f"Bundled {len(MODULES) + 1} modules from {args.ref} into {out}")
     return 0
 
