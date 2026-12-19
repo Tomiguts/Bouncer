@@ -45,7 +45,8 @@ def resolve(parsed, limit=25):
                     continue
         pattern = PY_SPEC if item.ecosystem == "pypi" else NPM_SPEC
         match = pattern.fullmatch(name)
-        if not item.external and (item.ecosystem, name.lower()) not in parsed.lookalikes and (not match or match[1] != name):
+        if (not item.external and (item.ecosystem, normalize(name, item.ecosystem)) not in parsed.non_ascii
+                and (not match or match[1] != name)):
             parsed.errors.append("Unsupported package name")
             continue
         key = (item.ecosystem, name if item.external else normalize(name, item.ecosystem))
