@@ -95,6 +95,7 @@ export default function App() {
       const data = await res.json();
       const version = eco === 'npm' ? data.version : data.info.version;
       if (eco === 'npm' && /-security$/.test(String(version))) return { name, eco, state: 'removed', version };
+      if (eco === 'npm' && String(version) === '0.0.0') return { name, eco, state: 'squat', version };
       return { name, eco, state: 'found', version };
     } catch (e) { return { name, eco, state: 'unknown' }; }
   };
@@ -128,7 +129,7 @@ export default function App() {
           <h2 className="try-title">Does the package your AI suggested even exist?</h2>
           <div className="try-row"><input className="try-input" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') runCheck(); }} aria-label="Install command" spellCheck="false" /><button className="try-button" onClick={runCheck} disabled={busy}>{busy ? 'Checking…' : 'Check names'}</button></div>
           {rows && rows.length === 0 && <p className="try-note">Paste an install command like <code>pip install requests</code> or <code>npm install express</code>.</p>}
-          {rows && rows.length > 0 && <div className="reply-list try-results">{rows.map((r) => <div className="reply-line" key={r.name}><span className={`badge ${r.state === 'found' ? 'allow' : (r.state === 'missing' || r.state === 'removed') ? 'block' : 'review'}`}>{r.state === 'found' ? 'EXISTS' : r.state === 'missing' ? 'NOT FOUND' : r.state === 'removed' ? 'REMOVED' : 'UNKNOWN'}</span><strong>{r.name}</strong><span>{r.state === 'found' ? 'on ' + (r.eco === 'npm' ? 'npm' : 'PyPI') + ', latest ' + r.version : r.state === 'missing' ? 'not on ' + (r.eco === 'npm' ? 'npm' : 'PyPI') + ': a name an AI made up, or a typo' : r.state === 'removed' ? 'npm took this package down as malicious (' + r.version + ' security placeholder). Do not install.' : 'registry did not answer, try again'}</span></div>)}</div>}
+          {rows && rows.length > 0 && <div className="reply-list try-results">{rows.map((r) => <div className="reply-line" key={r.name}><span className={`badge ${r.state === 'found' ? 'allow' : (r.state === 'missing' || r.state === 'removed') ? 'block' : 'review'}`}>{r.state === 'found' ? 'EXISTS' : r.state === 'missing' ? 'NOT FOUND' : r.state === 'removed' ? 'REMOVED' : r.state === 'squat' ? 'SUSPICIOUS' : 'UNKNOWN'}</span><strong>{r.name}</strong><span>{r.state === 'found' ? 'on ' + (r.eco === 'npm' ? 'npm' : 'PyPI') + ', latest ' + r.version : r.state === 'missing' ? 'not on ' + (r.eco === 'npm' ? 'npm' : 'PyPI') + ': a name an AI made up, or a typo' : r.state === 'removed' ? 'npm took this package down as malicious (placeholder ' + r.version + '). Do not install.' : r.state === 'squat' ? 'exists only as an empty 0.0.0 release: likely a squatted lookalike name. Check the spelling.' : 'registry did not answer, try again'}</span></div>)}</div>}
           <p className="try-note">Name check only. Lookalike typosquats, known CVEs for your exact version and the safe install command come from the full agent: <a href={ASI_URL} target="_blank" rel="noreferrer" onClick={openAsi}>run the full check on ASI:One ↗</a> (needs a free ASI:One account).</p>
         </div>
       </section>
