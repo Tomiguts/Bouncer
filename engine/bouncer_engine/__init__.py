@@ -12,7 +12,7 @@ from .registries.pypi import release_info as pypi_release
 from .registries.common import empty
 from .resolve import normalize, resolve
 from .scoring import finding, safe_command
-from .typosquat import typosquat_of
+from .typosquat import KNOWN, typosquat_of
 
 
 def lookups(keys, deadline):
@@ -82,21 +82,25 @@ def _check(text, budget_s, limit):
         keys = {(p["ecosystem"], p["name"], p["version"]): None for p in packages}
         for p in packages:
             key = p["ecosystem"], p["name"], p["version"]
-            matches[key] = None if key[:2] in parsed.external else typosquat_of(p["name"], p["ecosystem"])
+            matches[key] = None if key[:2] in parsed.external | parsed.non_ascii else typosquat_of(p["name"], p["ecosystem"])
             if key[:2] in parsed.lookalikes:
                 matches[key] = dict(target=parsed.lookalikes[key[:2]], method="homoglyph", distance=1)
-            if matches[key] and len(keys) < 25:
-                keys[(key[0], matches[key]["target"], None)] = None
+            if matches[key] and len(keys) < limit:
+                target = matches[key]["target"]
+                if key[:2] not in parsed.non_ascii or target in KNOWN[key[0]]:
+                    keys[(key[0], target, None)] = None
         invalid = {(eco, normalize(name, eco)) for eco, name in parsed.invalid_versions}
         uncertain = {(eco, normalize(name, eco)) for eco, name in parsed.uncertain}
-        skip = invalid | parsed.external | uncertain | parsed.lookalikes.keys()
+        skip = invalid | parsed.external | uncertain | parsed.non_ascii
         pending = [key for key in keys if key[:2] not in skip]
         metadata = {}
         for offset in range(0, len(pending), 25):
             metadata.update(lookups(pending[offset:offset + 25], started + budget_s))
         for key in keys:
-            if key[:2] in parsed.lookalikes:
-                metadata[key] = empty(key[1], key[0])
+            if key[:2] in parsed.non_ascii:
+                info = empty(key[1], key[0])
+                info["error"] = "not a valid package name (non-ASCII characters)"
+                metadata[key] = info
             elif key[:2] in uncertain:
                 info = empty(key[1], key[0])
                 info["error"] = next((e for e in parsed.errors if e.startswith("Custom index")),
@@ -141,9 +145,16 @@ def _check(text, budget_s, limit):
                 replacement = dict(p, name=target, version=None)
                 target_key = (key[0], target, None)
                 candidate = finding(replacement, metadata[target_key], None, advisories.get(target_key))
-                if candidate["verdict"] == "ALLOW" and not any(
-                        r["code"].startswith("VULN_") for r in candidate["reasons"]):
+                if not candidate["errors"] and all(
+                        r["code"] in {"OK", "DEPRECATED", "NO_REPO", "LOW_DOWNLOADS"}
+                        for r in candidate["reasons"]):
                     item["suggestion"] = target
+                    for reason in item["reasons"]:
+                        if reason["code"] == "TYPOSQUAT":
+                            description = f"Resembles {target} ({match['method']})"
+                            reason["detail"] = reason["detail"].replace(
+                                description, f"Did you mean {target}? ({match['method']})", 1
+                            )
             if metadata[key]["exists"] is False and key[1] not in result["phantoms"]:
                 result["phantoms"].append(key[1])
             result["findings"].append(item)

@@ -88,3 +88,9 @@ Each agent appends at the end of every session:
 
 **Blockers / Bloqueos**
 - No engine blocker. Hosted deployment and chat verification belong to Agent A.
+
+## Agent B | ASI:One follow-up regressions
+- Done: Verdict words before npm commands do not affect the package findings. Unicode lookalikes remain visible and show the non-ASCII validation reason. A verified replacement stays in the safe command even when the blocked name has its own advisory. Low downloads alone do not discard the replacement. Missing verification, advisories and other risk signals prevent an installation suggestion.
+- Verified: All 243 offline tests passed, including both input formats for the new regressions. The local bundle returned BLOCK for both names in the exact ASI:One message against live registries and OSV. It returned npm install cross-env for the standalone and mixed examples.
+- Next: Rebundle and deploy from the new b/engine commit to verify hosted presentation.
+- Blockers: None for the engine.
