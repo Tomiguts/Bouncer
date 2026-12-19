@@ -88,7 +88,7 @@ def _top_reason(f: dict) -> str:
     return _clean(reasons[0]["detail"]) if reasons else ""
 
 
-def render_verdict(v: dict) -> str:
+def render_verdict(v: dict, cached: bool = False) -> str:
     """Short verdict: one line per package, safe command, latency footer."""
     overall = v.get("overall", "EMPTY")
     if not v.get("findings"):
@@ -110,8 +110,9 @@ def render_verdict(v: dict) -> str:
     if v.get("safe_command"):
         lines += ["🛡️ Safe command:", "", _code(v["safe_command"]), ""]
     if v.get("truncated"):
-        lines += ["Only the first 25 packages were checked.", ""]
-    lines += [f"Checked in {v.get('total_latency_ms', 0) / 1000:.1f} s · reply 'details' for evidence"]
+        lines += [f"✂️ Checked the first {len(v['findings'])} packages only. Send the rest in another message.", ""]
+    took = "Same result as a check in the last 10 min" if cached else f"Checked in {v.get('total_latency_ms', 0) / 1000:.1f} s"
+    lines += [f"{took} · reply 'details' for evidence"]
     return "\n".join(lines)
 
 

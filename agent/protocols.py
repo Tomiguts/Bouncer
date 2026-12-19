@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import re
 import time
 from datetime import datetime, timezone
@@ -40,6 +41,7 @@ COMMANDS = {
     "who are you": "intro", "what can you do": "intro", "quien eres": "intro",
     "que haces": "intro", "que puedes hacer": "intro",
     "details": "details", "detail": "details", "evidence": "details",
+    "why": "details", "explain": "details", "por que": "details", "explica": "details",
     "detalles": "details", "detalle": "details", "evidencia": "details",
     "safe": "safe", "seguro": "safe",
     "phantoms": "phantoms", "phantom": "phantoms", "fantasmas": "phantoms",
@@ -92,7 +94,55 @@ def route(text: str) -> str:
 
 
 def _last_key(sender: str) -> str:
+    # Per-sender session: "details" / "safe" / "phantoms" only ever read the sender's own verdict.
     return f"last:{sender}"
+
+
+MAX_INPUT_BYTES = 20000      # the engine refuses more than 20 KiB
+CACHE_TTL_S = 600            # identical checks within 10 minutes are served from storage
+CACHE_MAX = 50               # cached verdicts kept; the oldest is evicted first
+
+
+def cap_input(text: str) -> tuple[str, bool]:
+    """Keep the first ~20 KB, cut at a line break when possible."""
+    data = text.encode("utf-8")
+    if len(data) <= MAX_INPUT_BYTES:
+        return text, False
+    head = data[:MAX_INPUT_BYTES].decode("utf-8", "ignore")
+    cut = head.rfind("\n")
+    return (head[:cut] if cut > MAX_INPUT_BYTES // 2 else head), True
+
+
+def _cache_key(text: str) -> str:
+    return "cache:" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:32]
+
+
+def cache_get(ctx: Context, text: str) -> dict | None:
+    try:
+        hit = ctx.storage.get(_cache_key(text))
+        if hit and time.time() - hit["at"] < CACHE_TTL_S:
+            return hit["verdict"]
+    except Exception:
+        ctx.logger.exception("cache read failed")
+    return None
+
+
+def cache_put(ctx: Context, text: str, verdict: dict) -> None:
+    """Only complete answers are cached: a timeout or registry error is retried next time."""
+    if verdict.get("errors") or not verdict.get("findings"):
+        return
+    try:
+        key = _cache_key(text)
+        index = [k for k in (ctx.storage.get("cache_index") or []) if k != key] + [key]
+        for old in index[:-CACHE_MAX]:
+            try:
+                ctx.storage.remove(old)
+            except Exception:
+                pass
+        ctx.storage.set("cache_index", index[-CACHE_MAX:])
+        ctx.storage.set(key, {"at": time.time(), "verdict": verdict})
+    except Exception:
+        ctx.logger.exception("cache write failed")
 
 
 async def run_check(text: str) -> tuple[dict | None, float]:
@@ -143,7 +193,16 @@ async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
             answer = {"details": render_details, "safe": render_safe,
                       "phantoms": render_phantoms}[command](last)
         else:
-            verdict, elapsed = await run_check(prepare(text))
+            query, capped = cap_input(prepare(text))
+            started = time.monotonic()
+            verdict = cache_get(ctx, query)
+            cached = verdict is not None
+            if cached:
+                elapsed = time.monotonic() - started
+            else:
+                verdict, elapsed = await run_check(query)
+                if verdict is not None:
+                    cache_put(ctx, query, verdict)
             if verdict is None:
                 ctx.logger.warning(f"check timed out or failed after {elapsed:.2f}s")
                 answer = render_timeout(HARD_LIMIT_S)
@@ -151,15 +210,19 @@ async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
                 ctx.logger.info(
                     f"check overall={verdict['overall']} packages={len(verdict['findings'])} "
                     f"engine_ms={verdict['total_latency_ms']} wall_s={elapsed:.2f}"
+                    f"{' cached' if cached else ''}{' capped' if capped else ''}"
                 )
                 if verdict["findings"]:
-                    answer = render_verdict(verdict)
+                    answer = render_verdict(verdict, cached=cached)
                 elif verdict["overall"] in ("REVIEW", "BLOCK"):
                     answer = render_unparsed(verdict, lang)
                 elif INSTALL_HINT.search(MENTION.sub(" ", text)):
                     answer = render_no_packages(lang)
                 else:
                     answer = INTRO[lang]
+                if capped:
+                    answer += ("\n\n✂️ Your message was very long, so I only read the first "
+                               f"{MAX_INPUT_BYTES // 1000} KB. Send the rest in another message.")
                 if verdict["findings"]:
                     try:
                         ctx.storage.set(_last_key(sender), verdict)

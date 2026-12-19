@@ -225,3 +225,17 @@ Issues found: `help` answered "no packages found"; vulnerability REVIEW gives no
 - Owner: in real ASI:One (rev 16) the package.json and the requirements.txt cases failed but passed in `avctl chat`. Log: `text='@bouncer Review my requirements.txt: flask==2.3.2 requests reqeusts'` -> `overall=EMPTY` (one line: ASI:One turns newlines into spaces). The package.json text was > 80 chars so not logged; reproduced as `@bouncer {"dependencies": …}`. In both, the engine returns `kind=unknown` only because of the `@bouncer ` prefix; without it, both parse (manifest).
 - Fix (`agent/protocols.py`): `prepare()` drops a leading `@bouncer` / `@agent1q…` / `bouncer,` before the engine sees the text (only our own handle, so `@types/node` stays). Raw text of messages up to 300 chars is now logged (was 80).
 - Deployed **rev 17**, self-test 422 ms. Live: `@bouncer {"dependencies": {"react": "^18.2.0", "left-pad": "1.3.0", "colourama": "1.0.0"}}` -> react ALLOW, left-pad ALLOW, colourama BLOCK (engine 741 ms). Locally with the exact texts: requirements one-liner -> flask ALLOW (advisory, fixed 3.1.3), requests ALLOW, reqeusts BLOCK; `@bouncer npm install @types/node` -> ALLOW.
+
+## 2026-12-18 22:05 · Agent A — matrix rows 38/49/50/57/58 (agent), site v4, rev 18
+**Done**
+- Site: REMOVED badge for npm `-security` placeholders in "Try it here" (owner's hand edit) + `docs/CASES_MATRIX.md`, PR #8 merged; Pages republished and verified in a browser (`crossenv` -> REMOVED, `express` -> EXISTS).
+- Row 58 (per-sender session): already keyed `last:{sender}`; verified with two senders: `details`/`why` each return their own check, a third sender gets "No previous check".
+- Row 49: `why`, `explain`, `por qué`, `explica` are aliases of `details`.
+- Row 50: input over 20 KB (engine limit) is cut at a line break and the reply ends with "✂️ Your message was very long, so I only read the first 20 KB". Emoji-only / random text -> intro.
+- Row 57: identical checks (after the `@bouncer` strip) within 10 min are served from `ctx.storage` (`cache:<sha256>`, max 50, oldest evicted). Only complete verdicts with findings and no errors are cached. Footer says "Same result as a check in the last 10 min".
+- Row 38: the truncation note now states the real count ("Checked the first N packages only"). **The cap itself is 25 in the engine (`be_resolve`, `bouncer_engine`) and in the frozen contract text ("more than 25 packages"); raising it to 50 is Agent B's / a contract decision.**
+- Deployed **rev 18** (engine still 4e55ca5), self-test 453 ms. Live with `@bouncer ` prefix and newlines collapsed (starred rows 1, 2, 12, 21, 22, 25, 32, 34, 39, 44, 45): all answered as expected; engine 0.3-1.9 s; repeat of row 1 served from cache in 0.05 s.
+
+**For Agent B (from the matrix policy)**
+- Row 5 / 32: `flask==2.3.2` (one moderate advisory) is ALLOW; policy says any advisory on the pinned version -> at least REVIEW.
+- Row 38: cap 25 -> 50 if you and the owner agree (contract text says 25).
