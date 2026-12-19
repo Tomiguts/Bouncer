@@ -99,7 +99,8 @@ def render_verdict(v: dict) -> str:
     for f in v["findings"]:
         line = f"- {ICON[f['verdict']]} **{f['verdict']}** {f['name']}{_version(f)} ({ECO.get(f['ecosystem'], f['ecosystem'])})"
         reason = _top_reason(f)
-        if reason and f["verdict"] != "ALLOW":
+        # An ALLOW can still carry a low-score advisory; never hide why a fix is offered.
+        if reason and (f["verdict"] != "ALLOW" or any((r.get("points") or 0) > 0 for r in f.get("reasons") or [])):
             line += f": {reason}"
         if f.get("suggestion"):
             line += f". Did you mean {f['suggestion']}?"

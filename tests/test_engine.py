@@ -343,3 +343,41 @@ def test_question_checks_both_when_context_is_missing(recorded, monkeypatch):
     assert any("registry.npmjs.org" in url for url in urls)
     assert result["overall"] != "BLOCK" and not result["phantoms"]
     assert [f["ecosystem"] for f in result["findings"]] == ["npm"]
+
+
+@pytest.mark.parametrize("text,kind,expected", [
+    ("Review my requirements.txt: flask==2.3.2 requests reqeusts numpy>=1.24", "manifest",
+     [("flask", "pypi", "==2.3.2"), ("requests", "pypi", None),
+      ("reqeusts", "pypi", None), ("numpy", "pypi", ">=1.24")]),
+    ("flask==2.3.2\nrequests\nreqeusts\nnumpy>=1.24", "manifest",
+     [("flask", "pypi", "==2.3.2"), ("requests", "pypi", None),
+      ("reqeusts", "pypi", None), ("numpy", "pypi", ">=1.24")]),
+    ('{"dependencies":{"react":"^18.2.0","left-pad":"1.3.0","colourama":"1.0.0"}}', "manifest",
+     [("react", "npm", "^18.2.0"), ("left-pad", "npm", "1.3.0"), ("colourama", "npm", "1.0.0")]),
+    ('Check my package.json:\n```json\n{"devDependencies":{"@types/node":"^22.0.0"}}\n```', "manifest",
+     [("@types/node", "npm", "^22.0.0")]),
+    ("import request\nfrom botocore import client\nimport os.path\nfrom sys import argv", "code",
+     [("request", "pypi", None), ("botocore", "pypi", None)]),
+])
+def test_non_command_prompts_produce_findings(recorded, text, kind, expected):
+    result = check(text)
+    assert result["input_kind"] == kind
+    assert result["overall"] in ("ALLOW", "REVIEW", "BLOCK")
+    assert [(f["name"], f["ecosystem"], f["version"]) for f in result["findings"]] == expected
+
+
+@pytest.mark.parametrize("text", [
+    "git+https://github.com/example/project.git flask",
+    "Review my requirements.txt:\nflask\ngit+https://github.com/example/project.git",
+    "pip install git+https://github.com/example/project.git flask",
+])
+def test_external_source_only_reviews_its_own_finding(recorded, text):
+    result = check(text)
+    findings = {f["name"]: f for f in result["findings"]}
+    assert result["overall"] == "REVIEW"
+    assert findings["flask"]["verdict"] == "ALLOW"
+    external = findings["git+https://github.com/example/project.git"]
+    assert external["verdict"] == "REVIEW"
+    assert external["reasons"][0]["detail"] == "Installs from an external source"
+    assert [q["package"]["name"] for q in recorded[0]] == ["flask"]
+    assert result["safe_command"] == "pip install flask"
