@@ -64,3 +64,9 @@ Each agent appends at the end of every session:
 - Done: The source-only signal checks every artifact published for the selected release. Recorded NumPy and pandas metadata reproduce the hosted Linux/Python 3.10 environment and verify ALLOW with clean OSV responses. Linux/Python 3.12 selects the reported latest versions in the fixtures. The docopt source-only regression still returns REVIEW. All 107 offline tests passed.
 - Next: Agent A to rebundle and check the exact message in ASI:One.
 - Blockers: None for local handoff.
+
+## Agent B | Profile input examples
+- Done: Requirements text accepts file headings and whitespace-separated specs. package.json dependency maps preserve npm constraints. Regression tests cover top-level Python imports and stdlib exclusion. External Git URLs get their own REVIEW finding and are omitted from the safe command.
+- Verification: 115 offline tests passed. Four representative profile inputs returned findings locally with live registry and OSV calls: requirements BLOCK, package.json BLOCK, Python imports BLOCK, external URL REVIEW with Flask ALLOW.
+- Next: Rebundle and verify the four prompts on the hosted agent.
+- Blockers: None for the engine.

@@ -53,16 +53,16 @@ def check(text: str, budget_s: float = 10.0) -> dict:
             raise ValueError("Expected a finite time budget")
         parsed = parse(text)
         packages, result["truncated"] = resolve(parsed)
-        result.update(input_kind=parsed.kind, errors=parsed.errors)
+        result.update(input_kind=parsed.kind)
         matches = {}
         keys = {(p["ecosystem"], p["name"], p["version"]): None for p in packages}
         for p in packages:
             key = p["ecosystem"], p["name"], p["version"]
-            matches[key] = typosquat_of(p["name"], p["ecosystem"])
+            matches[key] = None if key[:2] in parsed.external else typosquat_of(p["name"], p["ecosystem"])
             if matches[key] and len(keys) < 25:
                 keys[(key[0], matches[key]["target"], None)] = None
         invalid = {(eco, normalize(name, eco)) for eco, name in parsed.invalid_versions}
-        metadata = lookups([key for key in keys if key[:2] not in invalid], started + budget_s)
+        metadata = lookups([key for key in keys if key[:2] not in invalid | parsed.external], started + budget_s)
         uncertain = {(eco, normalize(name, eco)) for eco, name in parsed.uncertain}
         for key in metadata:
             if key[:2] in uncertain:
@@ -70,7 +70,11 @@ def check(text: str, budget_s: float = 10.0) -> dict:
                 info["error"] = "Package source or release selection is ambiguous"
                 metadata[key] = info
         for key in keys:
-            if key[:2] in invalid:
+            if key[:2] in parsed.external:
+                info = empty(key[1], key[0])
+                info["error"] = "Installs from an external source"
+                metadata[key] = info
+            elif key[:2] in invalid:
                 info = empty(key[1], key[0])
                 info["error"] = "Invalid version constraint; requested version could not be verified"
                 metadata[key] = info
@@ -88,6 +92,7 @@ def check(text: str, budget_s: float = 10.0) -> dict:
                     matches[k] = None
         advisories = osv.scan(metadata, started + budget_s)
         verdicts = {}
+        incomplete = False
         for p in packages:
             key = p["ecosystem"], p["name"], p["version"]
             if key in excluded:
@@ -106,6 +111,7 @@ def check(text: str, budget_s: float = 10.0) -> dict:
                 result["phantoms"].append(key[1])
             result["findings"].append(item)
             verdicts[key] = item["verdict"]
+            incomplete |= bool(item["errors"]) and key[:2] not in parsed.external
             result["errors"].extend(f"{key[1]}: {e}" for e in item["errors"])
         levels = ("EMPTY", "ALLOW", "REVIEW", "BLOCK")
         if packages:
@@ -115,10 +121,11 @@ def check(text: str, budget_s: float = 10.0) -> dict:
             result["overall"] = max(verdicts.values(), default="REVIEW", key=levels.index)
             if (parsed.errors or result["truncated"]) and result["overall"] == "ALLOW":
                 result["overall"] = "REVIEW"
-            if not parsed.errors and not result["truncated"]:
+            if not (parsed.errors or incomplete or result["truncated"]):
                 result["safe_command"] = safe_command(result["findings"], metadata)
         elif parsed.errors:
             result["overall"] = "REVIEW"
+        result["errors"][:0] = parsed.errors
     except Exception as exc:
         result.update(overall="REVIEW", safe_command=None)
         result["errors"].append(f"Input could not be checked ({type(exc).__name__})")

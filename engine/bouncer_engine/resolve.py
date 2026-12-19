@@ -40,10 +40,10 @@ def resolve(parsed):
                     continue
         pattern = PY_SPEC if item.ecosystem == "pypi" else NPM_SPEC
         match = pattern.fullmatch(name)
-        if not match or match[1] != name:
+        if not item.external and (not match or match[1] != name):
             parsed.errors.append("Unsupported package name")
             continue
-        key = (item.ecosystem, normalize(name, item.ecosystem))
+        key = (item.ecosystem, name if item.external else normalize(name, item.ecosystem))
         if key in packages:
             if packages[key]["version"] != item.version and item.version:
                 parsed.errors.append("Conflicting version constraints for " + key[1])
