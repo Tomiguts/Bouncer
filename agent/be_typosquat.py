@@ -46,6 +46,7 @@ def records(names, eco):
 
 RANKS = MappingProxyType({
     eco: tuple(records(be_data.TOP[eco]["packages"], eco))
+         + (tuple(records(["discord.js"], eco)) if eco == "npm" else ())
     for eco in ("pypi", "npm")
 })
 
@@ -62,7 +63,7 @@ def typosquat_of(name, ecosystem, top=None):
         return None
     short, glyphs = compact(name), skeleton(name)
     stripped = {name.removeprefix(p) for p in ("py-", "node-")}
-    stripped.update(name.removesuffix(s) for s in ("-dev", "-python", "-js", "-utils", "-lib"))
+    stripped.update(name.removesuffix(s) for s in ("-dev", "-python", "-js", "-utils", "-lib", "-selfbot"))
     best = None
     limit = 1 if len(name) < 6 else 2
     for target, compressed, skeleton_target in ranked:

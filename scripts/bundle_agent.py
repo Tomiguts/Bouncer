@@ -36,6 +36,12 @@ class Source:
         return subprocess.run(["git", *args], cwd=ROOT, check=True, capture_output=True,
                               text=True, encoding="utf-8").stdout
 
+    @property
+    def commit(self) -> str:
+        if self.ref == "WORKTREE":
+            return "worktree-" + self.git("rev-parse", "--short", "HEAD").strip()
+        return self.git("rev-parse", "--short", self.ref).strip()
+
     def files(self) -> set:
         if self.ref == "WORKTREE":
             base = ROOT / PREFIX
@@ -164,6 +170,7 @@ def data_module(src: Source) -> str:
     imports = json.loads(src.read("data/import_map.json"))
     top = {eco: json.loads(src.read(f"data/top_{eco}.json")) for eco in ("pypi", "npm")}
     return (HEADER.format(src="data/*.json")
+            + f"BUNDLE_REF = {src.commit!r}  # engine commit; the agent keys its cache on it\n"
             + f"IMPORT_MAP = {json.dumps(imports, ensure_ascii=True)}\n"
             + f"TOP = {json.dumps(top, ensure_ascii=True)}\n")
 

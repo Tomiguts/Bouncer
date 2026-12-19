@@ -13,7 +13,8 @@ from uagents_core.contrib.protocols.chat import (
     chat_protocol_spec,
 )
 
-from bouncer_engine import check
+from be_data import BUNDLE_REF
+from bouncer_engine import CheckSession
 from fetch_users_ping import track_shipmas_user
 from render import (
     HELP,
@@ -90,6 +91,8 @@ def prepare(text: str) -> str:
 
 
 def route(text: str) -> str:
+    if not re.search(r"[A-Za-z0-9]", LEADING_MENTION.sub("", text)):
+        return "intro"  # only emoji or punctuation: nothing to check
     return COMMANDS.get(normalize(text), "check")
 
 
@@ -114,7 +117,8 @@ def cap_input(text: str) -> tuple[str, bool]:
 
 
 def _cache_key(text: str) -> str:
-    return "cache:" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:32]
+    # Keyed on the engine commit too: storage survives redeploys, old verdicts must not.
+    return f"cache:{BUNDLE_REF}:" + hashlib.sha256(text.encode("utf-8")).hexdigest()[:32]
 
 
 def cache_get(ctx: Context, text: str) -> dict | None:
@@ -145,12 +149,19 @@ def cache_put(ctx: Context, text: str, verdict: dict) -> None:
         ctx.logger.exception("cache write failed")
 
 
+def _engine_check(text: str) -> dict:
+    # A fresh CheckSession per check gives the engine's 50-package limit (batches of 25).
+    # Its in-memory session is not used: Agentverse resets memory between messages,
+    # so the per-sender session and the 10-minute cache live in ctx.storage instead.
+    return CheckSession().check(text, ENGINE_BUDGET_S)
+
+
 async def run_check(text: str) -> tuple[dict | None, float]:
     """Run the blocking engine in a worker thread with a hard time limit."""
     started = time.monotonic()
     try:
         verdict = await asyncio.wait_for(
-            asyncio.to_thread(check, text, ENGINE_BUDGET_S), timeout=HARD_LIMIT_S
+            asyncio.to_thread(_engine_check, text), timeout=HARD_LIMIT_S
         )
     except Exception:
         verdict = None
