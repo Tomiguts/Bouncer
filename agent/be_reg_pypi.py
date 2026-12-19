@@ -39,6 +39,9 @@ def release_info(name, rule, timeout):
                 info["selected"] = None
                 return info
             info["yanked"] = all(f.get("yanked") for f in files)
-            info["source_only"] = all(f.get("packagetype") == "sdist" for f in files)
+            # The hosted scanner's supported tags do not describe the user's machine.
+            info["source_only"] = not any(
+                f.get("packagetype") == "bdist_wheel" for f in data["releases"][version]
+            )
         return info
     return registry(name, "pypi", "https://pypi.org/pypi/{}/json", unpack, timeout)

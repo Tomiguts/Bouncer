@@ -190,3 +190,15 @@ Issues found: `help` answered "no packages found"; vulnerability REVIEW gives no
 
 **Still open for Agent B (P0)**
 - Native wheels on Linux: live, `pip install numpy pandas` is still REVIEW "Source distribution requires a build" with cb307cc (see the 19:45 entry; `usable_artifacts` compares wheel tags with `sysconfig.get_platform()` = `linux_x86_64`, never `manylinux_*`). Reproduced locally on cb307cc by patching the platform.
+
+## Agent B | PyPI wheel detection
+- Done: The source-only signal checks every artifact published for the selected release. Recorded NumPy and pandas metadata reproduce the hosted Linux/Python 3.10 environment and verify ALLOW with clean OSV responses. Linux/Python 3.12 selects the reported latest versions in the fixtures. The docopt source-only regression still returns REVIEW. All 107 offline tests passed.
+- Next: Agent A to rebundle and check the exact message in ASI:One.
+- Blockers: None for local handoff.
+
+## 2026-12-18 20:30 · Agent A — engine 690d60f live (rev 15): numpy/pandas ALLOW
+**Done**
+- Rebundled engine 690d60f (wheel detection across all release artifacts). No cycle (guard passes). Deployed **rev 15**, self-test 526 ms.
+- Linux check (local, platform patched to linux-x86_64): numpy, pandas, cryptography, pydantic-core ALLOW; docopt (sdist only) REVIEW.
+- Live (`avctl chat`): `pip install numpy pandas` ALLOW/ALLOW (engine 889 ms) and the apostrophe sentence ALLOW/ALLOW (711 ms); `pip install docopt` REVIEW "Source distribution requires a build" (240 ms). Other audit cases re-run live and unchanged: left-pad express ALLOW/ALLOW; reqeusts requests BLOCK/ALLOW; requests==2.31.0 REVIEW fixed in 2.33.0; demo prompt BLOCK/ALLOW/BLOCK; `should I install lodash?` ALLOW; `conda install numpy` asks for the command; `requests>=…` REVIEW.
+- Still to verify by the owner in ASI:One: how the new reply format (list items + code block) renders there.
