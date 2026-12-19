@@ -20,7 +20,7 @@ def normalize(name, eco):
     return re.sub(r"[-_.]+", "-", name.lower()) if eco == "pypi" else name.lower()
 
 
-def resolve(parsed):
+def resolve(parsed, limit=25):
     packages = {}
     truncated = False
     for item in parsed.items:
@@ -28,7 +28,10 @@ def resolve(parsed):
         if item.imported:
             if item.ecosystem == "pypi":
                 name = name.split(".")[0]
-                if not name or name in sys.stdlib_module_names:
+                if name in sys.stdlib_module_names:
+                    parsed.notes.append("Standard library module skipped: " + name)
+                    continue
+                if not name:
                     continue
                 name = IMPORTS.get(name, name)
             else:
@@ -40,7 +43,7 @@ def resolve(parsed):
                     continue
         pattern = PY_SPEC if item.ecosystem == "pypi" else NPM_SPEC
         match = pattern.fullmatch(name)
-        if not item.external and (not match or match[1] != name):
+        if not item.external and (item.ecosystem, name.lower()) not in parsed.lookalikes and (not match or match[1] != name):
             parsed.errors.append("Unsupported package name")
             continue
         key = (item.ecosystem, name if item.external else normalize(name, item.ecosystem))
@@ -49,7 +52,7 @@ def resolve(parsed):
                 parsed.errors.append("Conflicting version constraints for " + key[1])
                 parsed.uncertain.add(key)
             continue
-        if len(packages) >= 25:
+        if len(packages) >= limit:
             truncated = True
             continue
         packages[key] = dict(ecosystem=key[0], name=key[1], version=item.version,
