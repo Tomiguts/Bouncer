@@ -88,6 +88,11 @@ DATA_REWRITES = {
 }
 
 
+# Rewrites for engine code that newer engine commits may no longer contain.
+# Engine cb307cc removed the parsers -> typosquat import itself; check_cycles still guards.
+OPTIONAL_REWRITES = {"    from be_typosquat import RANKS\n"}
+
+
 def resolve_relative(src: str, dots: str, dotted: str) -> str:
     """Map a relative import target ('..versions', '.common', '.') to a flat module."""
     parts = src.split("/")[:-1]
@@ -119,6 +124,8 @@ def rewrite(src: str, text: str) -> str:
     if re.search(r"(?m)^\s*from \.", text):
         raise SystemExit(f"{src}: unsupported relative import left after rewriting")
     for old, new in DATA_REWRITES.get(src, []):
+        if old in OPTIONAL_REWRITES and old not in text:
+            continue
         if text.count(old) != 1:
             raise SystemExit(f"{src}: expected exactly one '{old}'")
         text = text.replace(old, new)
