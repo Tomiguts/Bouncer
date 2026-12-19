@@ -70,3 +70,21 @@ Each agent appends at the end of every session:
 - Verification: 115 offline tests passed. Four representative profile inputs returned findings locally with live registry and OSV calls: requirements BLOCK, package.json BLOCK, Python imports BLOCK, external URL REVIEW with Flask ALLOW.
 - Next: Rebundle and verify the four prompts on the hosted agent.
 - Blockers: None for the engine.
+
+## 2026-12-18 | Agent B | Case matrix
+
+**Done / Hecho**
+- Engine and tests in 87e71020a16a925069cceda008df518e0ba738eb. Verified all 60 matrix IDs against pytest XML, both written and ASI-formatted inputs. All 235 offline tests passed. The local flattened bundle also passed the 120 matrix variants and static cycle inspection.
+- Live local registry and OSV checks returned REVIEW for flask==2.3.2 (>=3.1.3), requests==2.31.0 (>=2.33.0) and lodash@4.17.21 (4.18.0). The demo returned BLOCK/ALLOW/BLOCK with the expected safe command.
+- Withdrawn npm versions can disappear from registry metadata. Exact compromised pins retain GitHub evidence from https://github.com/advisories/GHSA-mh6f-8j2x-4483 and https://github.com/advisories/GHSA-pjwm-rvh2-c87w. Both row 29 pins returned BLOCK in a live local check.
+
+**Product decisions**
+- Keep English engine messages. Unknown markers, missing includes, malformed manifests, custom indexes and unsupported local installs require review or a request for content. Remote scripts piped into a shell are blocked. Low downloads and lifecycle scripts each require at least REVIEW. Preserve individual signal weights for evidence.
+- Regular stateless check() retains the 25-package command cap. Larger requests in CheckSession and recognized lockfiles use batches of 25 with a total cap of 50, an explicit truncation note and no partial safe command. Lockfiles have a 2 MiB input limit, other inputs 20 KiB.
+- One caller-owned CheckSession per sender provides last-result follow-ups and a ten-minute cache of the most recent verdict, including errors. A retry stays within the registry time budget. Rows 49, 53, 55, 57 and 58 exercise this interface. No global session state.
+
+**Next / Siguiente**
+- Agent A to rebundle, connect sender-specific caching or equivalent storage and re-test starred cases in ASI:One. The two offline formats verify input handling; hosted routing and response formatting need separate checks.
+
+**Blockers / Bloqueos**
+- No engine blocker. Hosted deployment and chat verification belong to Agent A.
