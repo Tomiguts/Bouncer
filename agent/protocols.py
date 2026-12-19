@@ -67,6 +67,22 @@ def normalize(text: str) -> str:
     return " ".join(words)
 
 
+INSTALL_CMD = re.compile(r"\b(pip3?|pipx|npm|npx|yarn|pnpm|uv|uvx|poetry|conda)\b", re.I)
+
+
+def prepare(text: str) -> str:
+    """Put one-line import lists on separate lines, which is what the engine reads.
+
+    ASI:One sends "Check these imports: import request, from botocore import client" as one
+    line; the engine only understands imports that sit on their own lines.
+    """
+    if INSTALL_CMD.search(text) or not re.search(r"\bimport\s+\w", text) or "\n" in text.strip():
+        return text
+    body = re.sub(r"^.*?\bimports?\s*:\s*", "", text, count=1, flags=re.I)
+    body = re.sub(r"\s*;\s*|\s*,\s*(?=(?:from|import)\b)", "\n", body)
+    return body.strip()
+
+
 def route(text: str) -> str:
     return COMMANDS.get(normalize(text), "check")
 
@@ -123,7 +139,7 @@ async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
             answer = {"details": render_details, "safe": render_safe,
                       "phantoms": render_phantoms}[command](last)
         else:
-            verdict, elapsed = await run_check(text)
+            verdict, elapsed = await run_check(prepare(text))
             if verdict is None:
                 ctx.logger.warning(f"check timed out or failed after {elapsed:.2f}s")
                 answer = render_timeout(HARD_LIMIT_S)
