@@ -220,3 +220,8 @@ Issues found: `help` answered "no packages found"; vulnerability REVIEW gives no
 **For Agent B (engine)**
 - `Check these imports: import request, from botorcore import client` (one line, as on the profile) is not parsed by the engine; the agent now works around it. If you want it in the engine, parse `import X, from Y import Z` on one line.
 - Scoring: `flask==2.3.2` has a published advisory (fixed in 3.1.3) but one moderate advisory scores 15 and stays ALLOW; the safe command still upgrades it. Decide if one moderate advisory should be REVIEW.
+
+## 2026-12-18 21:30 · Agent A — strip the leading @handle before parsing (rev 17)
+- Owner: in real ASI:One (rev 16) the package.json and the requirements.txt cases failed but passed in `avctl chat`. Log: `text='@bouncer Review my requirements.txt: flask==2.3.2 requests reqeusts'` -> `overall=EMPTY` (one line: ASI:One turns newlines into spaces). The package.json text was > 80 chars so not logged; reproduced as `@bouncer {"dependencies": …}`. In both, the engine returns `kind=unknown` only because of the `@bouncer ` prefix; without it, both parse (manifest).
+- Fix (`agent/protocols.py`): `prepare()` drops a leading `@bouncer` / `@agent1q…` / `bouncer,` before the engine sees the text (only our own handle, so `@types/node` stays). Raw text of messages up to 300 chars is now logged (was 80).
+- Deployed **rev 17**, self-test 422 ms. Live: `@bouncer {"dependencies": {"react": "^18.2.0", "left-pad": "1.3.0", "colourama": "1.0.0"}}` -> react ALLOW, left-pad ALLOW, colourama BLOCK (engine 741 ms). Locally with the exact texts: requirements one-liner -> flask ALLOW (advisory, fixed 3.1.3), requests ALLOW, reqeusts BLOCK; `@bouncer npm install @types/node` -> ALLOW.

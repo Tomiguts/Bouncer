@@ -67,6 +67,9 @@ def normalize(text: str) -> str:
     return " ".join(words)
 
 
+# ASI:One prefixes messages with "@bouncer " or "@agent1q... ". The engine cannot read a manifest or
+# JSON with that in front, so drop it. Only our own handle/address: "@types/node" must stay.
+LEADING_MENTION = re.compile(r"^\s*(?:@?(?:bouncer|agent1q[0-9a-z]{20,})\b[\s,:]*)+", re.I)
 INSTALL_CMD = re.compile(r"\b(pip3?|pipx|npm|npx|yarn|pnpm|uv|uvx|poetry|conda)\b", re.I)
 
 
@@ -76,6 +79,7 @@ def prepare(text: str) -> str:
     ASI:One sends "Check these imports: import request, from botocore import client" as one
     line; the engine only understands imports that sit on their own lines.
     """
+    text = LEADING_MENTION.sub("", text, count=1)
     if INSTALL_CMD.search(text) or not re.search(r"\bimport\s+\w", text) or "\n" in text.strip():
         return text
     body = re.sub(r"^.*?\bimports?\s*:\s*", "", text, count=1, flags=re.I)
@@ -126,9 +130,9 @@ async def handle_message(ctx: Context, sender: str, msg: ChatMessage):
     track_shipmas_user(sender)  # background, hashed sender, no message text sent
     command = route(text)
     lang = detect_lang(text)
-    # Debug aid for routing: only short, non-package messages (no code or configs) are logged.
-    if command != "check" or len(text) <= 80:
-        ctx.logger.info(f"msg route={command} lang={lang} len={len(text)} text={text[:80]!r}")
+    # Debug aid: the raw text of short messages (<= 300 chars) is logged to see what ASI:One sends.
+    if command != "check" or len(text) <= 300:
+        ctx.logger.info(f"msg route={command} lang={lang} len={len(text)} text={text[:300]!r}")
     try:
         if command == "help":
             answer = HELP[lang]
