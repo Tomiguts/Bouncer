@@ -1,0 +1,849 @@
+{
+  "source": "https://pypi.org/pypi/pandas/json",
+  "status": 200,
+  "body": {
+    "info": {
+      "name": "pandas",
+      "version": "3.1.2",
+      "project_urls": {
+        "changelog": "https://pandas.pydata.org/docs/whatsnew/index.html",
+        "documentation": "https://pandas.pydata.org/docs/",
+        "funding": "https://opencollective.com/pandas",
+        "homepage": "https://pandas.pydata.org",
+        "issues": "https://github.com/pandas-dev/pandas/issues",
+        "source": "https://github.com/pandas-dev/pandas"
+      },
+      "home_page": null,
+      "classifiers": [
+        "Development Status :: 5 - Production/Stable",
+        "Environment :: Console",
+        "Intended Audience :: Science/Research",
+        "Operating System :: OS Independent",
+        "Programming Language :: Cython",
+        "Programming Language :: Python",
+        "Programming Language :: Python :: 3",
+        "Programming Language :: Python :: 3 :: Only",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
+        "Programming Language :: Python :: 3.14",
+        "Programming Language :: Python :: 3.15",
+        "Topic :: Scientific/Engineering"
+      ],
+      "yanked": false
+    },
+    "releases": {
+      "0.1": [
+        {
+          "filename": "pandas-0.1.tar.gz",
+          "packagetype": "sdist",
+          "requires_python": null,
+          "upload_time": "2009-12-25T23:58:31",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-0.1.win32-py2.5.exe",
+          "packagetype": "bdist_wininst",
+          "requires_python": null,
+          "upload_time": "2009-12-26T17:14:35",
+          "yanked": false
+        }
+      ],
+      "2.3.3": [
+        {
+          "filename": "pandas-2.3.3-cp310-cp310-macosx_10_9_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:16:53",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp310-cp310-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:17:04",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp310-cp310-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:17:18",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp310-cp310-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:17:35",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp310-cp310-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:17:49",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp310-cp310-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:18:03",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp310-cp310-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:18:18",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp311-cp311-macosx_10_9_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:18:30",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp311-cp311-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:38:56",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp311-cp311-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:18:41",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:18:56",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp311-cp311-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:19:09",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp311-cp311-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:19:25",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp311-cp311-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:19:38",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp312-cp312-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:19:48",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp312-cp312-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:39:08",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:19:59",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:20:14",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp312-cp312-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:20:26",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp312-cp312-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:20:41",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp312-cp312-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:20:54",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:21:05",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:21:15",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:21:27",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:21:40",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:21:55",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:22:10",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313t-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:22:24",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313t-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:22:37",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313t-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:22:51",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:23:05",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313t-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:23:28",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313t-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:24:24",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp313-cp313-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:25:04",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:25:52",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:26:33",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:27:15",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:27:51",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:28:21",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:28:58",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314t-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:29:31",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314t-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:29:54",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314t-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:30:21",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:30:43",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314t-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:31:10",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314t-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:31:59",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp314-cp314-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:32:27",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp39-cp39-macosx_10_9_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:33:06",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp39-cp39-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:33:35",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp39-cp39-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:33:49",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp39-cp39-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:34:05",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp39-cp39-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:34:21",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp39-cp39-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:34:35",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3-cp39-cp39-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:34:46",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-2.3.3.tar.gz",
+          "packagetype": "sdist",
+          "requires_python": ">=3.9",
+          "upload_time": "2025-09-29T23:34:51",
+          "yanked": false
+        }
+      ],
+      "3.1.2": [
+        {
+          "filename": "pandas-3.1.2-cp311-cp311-macosx_10_9_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:12:33",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp311-cp311-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:12:37",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp311-cp311-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:12:39",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp311-cp311-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:12:42",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp311-cp311-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:12:44",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp311-cp311-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:12:47",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp311-cp311-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:12:50",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp311-cp311-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:12:53",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp312-cp312-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:12:55",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp312-cp312-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:12:58",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp312-cp312-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:02",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:04",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp312-cp312-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:07",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp312-cp312-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:10",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp312-cp312-pyemscripten_2024_0_wasm32.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:13",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp312-cp312-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:15",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp312-cp312-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:18",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp313-cp313-macosx_10_13_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:21",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp313-cp313-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:23",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp313-cp313-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:26",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp313-cp313-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:29",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:32",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp313-cp313-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:36",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp313-cp313-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:39",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp313-cp313-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:41",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314-macosx_10_15_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:44",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:47",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:50",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:53",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:56",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:13:59",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314t-macosx_10_15_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:08",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314t-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:11",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314t-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:14",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:17",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314t-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:20",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314t-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:23",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314t-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:26",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314t-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:28",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:02",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp314-cp314-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:05",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315-macosx_10_15_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:31",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:34",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:37",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:40",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:43",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:46",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315t-macosx_10_15_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:55",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315t-macosx_11_0_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:58",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315t-manylinux_2_24_aarch64.manylinux_2_28_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:15:01",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315t-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:15:04",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315t-musllinux_1_2_aarch64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:15:07",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315t-musllinux_1_2_x86_64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:15:10",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315t-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:15:13",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315t-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:15:16",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315-win_amd64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:49",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2-cp315-cp315-win_arm64.whl",
+          "packagetype": "bdist_wheel",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:14:52",
+          "yanked": false
+        },
+        {
+          "filename": "pandas-3.1.2.tar.gz",
+          "packagetype": "sdist",
+          "requires_python": ">=3.11",
+          "upload_time": "2026-11-30T17:15:19",
+          "yanked": false
+        }
+      ]
+    }
+  }
+}
