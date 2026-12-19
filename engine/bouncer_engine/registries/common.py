@@ -1,3 +1,4 @@
+import time
 from urllib.parse import quote
 
 import requests
@@ -15,7 +16,19 @@ def registry(name, ecosystem, base, unpack, timeout):
         if not name or name in (".", ".."):
             raise ValueError("Invalid package name")
         url = base.format(quote(name, safe=""))
-        response = requests.get(url, timeout=min(float(timeout), 3), allow_redirects=False)
+        deadline = time.monotonic() + min(float(timeout), 3)
+        for attempt in range(2):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                raise requests.Timeout()
+            try:
+                response = requests.get(url, timeout=remaining / (2 - attempt), allow_redirects=False)
+            except (requests.Timeout, requests.ConnectionError):
+                if attempt:
+                    raise
+                continue
+            if response.status_code != 429 and response.status_code < 500:
+                break
         if response.status_code == 404:
             result["exists"] = False
         elif response.status_code == 200:
@@ -23,7 +36,7 @@ def registry(name, ecosystem, base, unpack, timeout):
             result.update(unpack(data))
             result["exists"] = True
         else:
-            result["error"] = f"{ecosystem} returned HTTP {response.status_code}"
+            result["error"] = f"Could not verify {ecosystem} package (HTTP {response.status_code})"
     except Exception as exc:
-        result["error"] = f"{ecosystem} lookup failed ({type(exc).__name__})"
+        result["error"] = f"Could not verify {ecosystem} package ({type(exc).__name__})"
     return result
