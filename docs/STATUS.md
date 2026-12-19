@@ -174,3 +174,19 @@ Issues found: `help` answered "no packages found"; vulnerability REVIEW gives no
 **For Agent B (engine) — P0 found live**
 - `Can you check pip install numpy pandas …` is ALLOW locally (Windows) but REVIEW in Agentverse: "Source distribution requires a build; install hooks are unverified". `be_versions.usable_artifacts` matches wheels against `sysconfig.get_platform()`; on Linux that is `linux_x86_64`, which never matches `manylinux_*` / `musllinux_*` wheels. Reproduced locally by patching the platform to `linux-x86_64`: numpy, pandas, cryptography, pydantic-core all REVIEW. Every package with native wheels gets REVIEW in production. The user's platform is unknown to the hosted agent anyway, so accepting a wheel for any mainstream platform (manylinux / musllinux / macosx / win) is probably the right rule.
 - Minor: `check express and left-pad` picks PyPI for `left-pad` (it is in both top lists). `is Django safe?` returns no packages (the agent now asks for the command).
+
+## Agent B | Ecosystem inference and known package questions
+- Done: Unqualified package lists use unambiguous peers as context. Remaining ambiguous names are checked in both registries; a 404 in the other registry does not block an existing package. Known names accept case-insensitive safe/ok/use questions. Removed the parser/typosquat/resolve import cycle. All 105 offline tests passed; the 12-module local bundle passed static cycle inspection including nested imports and both requested parser examples.
+- Next: Agent A to rebundle and check on Agentverse.
+- Blockers: None for local handoff.
+
+## 2026-12-18 20:05 · Agent A — audit item 11 (reply format), engine cb307cc live (rev 14)
+**Done**
+- Item 11 (`agent/render.py`): ASI:One joins single newlines into one paragraph. Verdicts now use one `- ` list item per package separated by blank lines, bold verdicts, and the safe command in a code block (also for `safe`). `details`, `phantoms`, `help` and the intro use list items / blank lines too. Engine errors shown to users are stripped of exception class names (`ValueError`, `ConnectTimeout`, …), in the no-packages REVIEW text and in `details` notes.
+- Rev 13: engine 5606c80 + item 6 + new format (deployed, self-test 512 ms).
+- Engine cb307cc removed the import cycle itself; the bundler's parser rewrite is now optional and `check_cycles` still guards every bundle. **Rev 14 (live now): engine cb307cc + item 6 + item 11.** Self-test 518 ms.
+- Live audit cases on rev 14 (`avctl chat`): left-pad express ALLOW/ALLOW (both npm); reqeusts requests BLOCK/ALLOW; `flask please check it` -> flask; `"requests>=2.0" por favor revisa` -> requests; `should I install lodash?` -> lodash npm; `check flask, django and reqeusts` -> reqeusts BLOCK; `conda install numpy` -> "could not find packages" text; `requests>=…` -> REVIEW; `is Django safe?` -> django ALLOW. Locally also `check express and left-pad` -> both npm.
+- Commits 673cf35 (format) and the cb307cc bundle on `a/agent`, merged b/engine, merged to `main`.
+
+**Still open for Agent B (P0)**
+- Native wheels on Linux: live, `pip install numpy pandas` is still REVIEW "Source distribution requires a build" with cb307cc (see the 19:45 entry; `usable_artifacts` compares wheel tags with `sysconfig.get_platform()` = `linux_x86_64`, never `manylinux_*`). Reproduced locally on cb307cc by patching the platform.

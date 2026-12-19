@@ -4,7 +4,9 @@ import sys
 from pathlib import Path
 from types import MappingProxyType
 
-from .parsers import NPM_SPEC, PY_SPEC
+PY_SPEC = re.compile(r"([a-zA-Z0-9](?:[\w.-]*[a-zA-Z0-9])?)(?:\[[\w,.-]+\])?"
+                     r"((?:(?:===?|~=|[<>]=?|!=)[\w.*+!-]+,?)+)?", re.ASCII)
+NPM_SPEC = re.compile(r"((?:@[\w.-]+/)?[a-z0-9][\w.-]*)(?:@([\w.^~*+<>=, |\-]+))?", re.ASCII)
 
 DATA = Path(__file__).with_name("data")
 IMPORTS = MappingProxyType(json.loads((DATA / "import_map.json").read_text(encoding="utf-8")))

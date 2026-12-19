@@ -73,3 +73,24 @@ def test_audit_package_names(text, names):
 @pytest.mark.parametrize("ending", ["? more", "! more", ". more", ", more", "; more", "\nmore"])
 def test_command_ends_at_punctuation(ending):
     assert [p.name for p in parse("pip install flask" + ending).items] == ["flask"]
+
+
+@pytest.mark.parametrize("text", ["check express and left-pad", "check left-pad and express"])
+def test_question_uses_peer_ecosystem(text):
+    items = parse(text).items
+    assert {p.name for p in items} == {"express", "left-pad"}
+    assert all(p.ecosystem == "npm" for p in items)
+
+
+@pytest.mark.parametrize("text", ["is Django safe?", "is Django ok?", "can I use Django?", "Django safe?"])
+def test_known_package_question(text):
+    items = parse(text).items
+    assert [(p.name, p.ecosystem) for p in items] == [("django", "pypi")]
+    assert not parse(text.replace("Django", "fictional-package-987")).items
+
+
+def test_shared_popularity_entry_uses_npm_context(monkeypatch):
+    from bouncer_engine import parsers
+    monkeypatch.setattr(parsers, "KNOWN", {"pypi": {"left-pad"}, "npm": {"express", "left-pad"}})
+    assert [(p.name, p.ecosystem) for p in parse("check express and left-pad").items] == [
+        ("express", "npm"), ("left-pad", "npm")]

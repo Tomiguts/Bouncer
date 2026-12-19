@@ -4,14 +4,14 @@ import re
 import shlex
 from dataclasses import dataclass, field
 
+from .resolve import NPM_SPEC, PY_SPEC, normalize
+from .typosquat import KNOWN
+
 COMMAND = re.compile(
     r"(?<![\w./-])(?:(?:python3?\s+-m\s+|uv\s+)?pip3?\s+install|"
     r"(?:poetry|uv)\s+add|pipx\s+install|npm\s+(?:i|install|add)|"
     r"(?:yarn|pnpm)\s+add|npx|bunx|uvx)\b"
 )
-PY_SPEC = re.compile(r"([a-zA-Z0-9](?:[\w.-]*[a-zA-Z0-9])?)(?:\[[\w,.-]+\])?"
-                     r"((?:(?:===?|~=|[<>]=?|!=)[\w.*+!-]+,?)+)?", re.ASCII)
-NPM_SPEC = re.compile(r"((?:@[\w.-]+/)?[a-z0-9][\w.-]*)(?:@([\w.^~*+<>=, |\-]+))?", re.ASCII)
 VALUE_FLAGS = frozenset("-i --index-url --extra-index-url -r --requirement -c --constraint "
                         "--registry --prefix --cache-dir --python -f --find-links -e --editable".split())
 DISPLAY_FLAGS = frozenset("-q -v --quiet --verbose --no-cache-dir --upgrade -U -y --yes "
@@ -38,20 +38,35 @@ def command_args(text):
 
 
 def plain_question(text):
-    from .typosquat import RANKS
-
     match = re.fullmatch(r"(?:should I install|I want to install|install|check)\s+(.+?)\??"
-                         r"|is\s+(.+?)\s+safe\??", text, re.I)
+                         r"|is\s+(.+?)\s+(?:safe|ok)\??|can I use\s+(.+?)\??|(.+?)\s+safe\?",
+                         text, re.I)
     if not match:
         return None
-    names = re.split(r"\s*,\s*|\s+and\s+", match[1] or match[2], flags=re.I)
-    out = Parsed("command")
-    for name in names:
-        if not NPM_SPEC.fullmatch(name) or name.casefold() in STOPWORDS:
+    names = re.split(r"\s*,\s*|\s+and\s+", next(g for g in match.groups() if g), flags=re.I)
+    choices = {}
+    anchors = set()
+    for raw in names:
+        name = raw.lower()
+        token = NPM_SPEC.fullmatch(name)
+        if not token or token[1] != name or name in STOPWORDS:
             return None
-        npm = name.startswith("@") or (any(row[0] == name for row in RANKS["npm"])
-                                      and not any(row[0] == name for row in RANKS["pypi"]))
-        spec(out, name, "npm" if npm else "pypi")
+        ecos = {eco for eco in KNOWN if normalize(name, eco) in KNOWN[eco]}
+        if not match[1] and not ecos:
+            return None
+        if name.startswith("@"):
+            ecos = {"npm"}
+        choices[name] = ecos
+        if len(ecos) == 1:
+            anchors.update(ecos)
+    out = Parsed("command")
+    for name, ecos in choices.items():
+        if len(ecos) != 1:
+            ecos = anchors if len(anchors) == 1 else {"pypi", "npm"}
+        if len(ecos) > 1:
+            out.alternatives.append(tuple((eco, normalize(name, eco), None) for eco in sorted(ecos)))
+        for eco in sorted(ecos):
+            spec(out, name, eco)
     return out
 
 
@@ -68,6 +83,7 @@ class Parsed:
     kind: str = "unknown"
     items: list = field(default_factory=list)
     errors: list = field(default_factory=list)
+    alternatives: list = field(default_factory=list)
     uncertain: set = field(default_factory=set)
     invalid_versions: set = field(default_factory=set)
 

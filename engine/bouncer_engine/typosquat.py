@@ -48,6 +48,9 @@ RANKS = MappingProxyType({
 })
 
 
+KNOWN = MappingProxyType({eco: frozenset(row[0] for row in rows) for eco, rows in RANKS.items()})
+
+
 def typosquat_of(name, ecosystem, top=None):
     if not isinstance(name, str) or not name or ecosystem not in ("pypi", "npm"):
         return None
