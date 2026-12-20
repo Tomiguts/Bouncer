@@ -66,3 +66,8 @@ h2 { font-size:clamp(36px,5vw,60px); line-height:.97; letter-spacing:-.065em; ma
 .try-note { margin:16px 0 0; font-size:13px; line-height:1.55; color:var(--muted); }
 .try-note a { color:var(--ink); }
 .try-note code { font-family:'DM Mono',monospace; color:#cfc8ff; }
+.try-cmd { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:14px 0 0; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--bg); }
+.try-cmd-label { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--green); }
+.try-cmd code { flex:1 1 220px; font-family:'DM Mono',monospace; font-size:14px; color:var(--ink); word-break:break-all; }
+.try-cmd-copy { border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:8px; padding:6px 12px; font:inherit; font-size:13px; cursor:pointer; }
+.try-cmd-copy:hover { border-color:var(--violet); }
